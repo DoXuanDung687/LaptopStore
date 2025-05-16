@@ -84,5 +84,8 @@ public class GlobalExceptionHandle {
     public ResponseEntity<ApiException> handleHttpMessageNotReadableException(BadRequestException ex) {
         return ResponseEntity.ok(ApiException.builder().code(HttpStatus.BAD_REQUEST.value()).message(ex.getMessage()).build());
     }
-
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ApiException> handleConflictException(ConflictException ex) {
+        return ResponseEntity.ok(ApiException.builder().code(HttpStatus.CONFLICT.value()).message(ex.getMessage()).build());
+    }
 }

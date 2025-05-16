@@ -1,7 +1,6 @@
 package org.example.laptopstore.config;
 
 import lombok.RequiredArgsConstructor;
-import org.example.laptopstore.service.TokenService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -41,6 +40,9 @@ public class SecurityConfig {
     private static final String[] AUTH_WHITELIST = {
             "api/v1/auth/login",
             "api/v1/auth/register",
+            "/api/v1/brands/all",
+            "/api/v1/categories/all",
+            "/api/v1/discounts/**"
     };
 
     @Bean

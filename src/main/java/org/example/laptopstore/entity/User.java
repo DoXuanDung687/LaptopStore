@@ -11,15 +11,14 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 import org.example.laptopstore.util.enums.Status;
-import org.hibernate.annotations.ColumnDefault;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
 
 @Getter
@@ -61,25 +60,28 @@ public class User {
     private Role role;
 
     @NotNull
-    @ColumnDefault("'ACTIVE'")
     @Lob
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private Status status;
 
-    @ColumnDefault("0")
     @Column(name = "is_delete")
-    private Byte isDelete;
+    private Boolean isDelete;
 
-    @ColumnDefault("CURRENT_TIMESTAMP")
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
-    @ColumnDefault("CURRENT_TIMESTAMP")
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
     @Column(name = "is_blocked")
     private Boolean isBlocked;
 
+    @PrePersist
+    public void prePersist() {
+        this.createdAt = LocalDateTime.now();
+        this.isDelete = false;
+        this.isBlocked = false;
+        this.status = Status.ACTIVE;
+    }
 }
