@@ -5,7 +5,7 @@ import lombok.Getter;
 @Getter
 public enum DiscountType {
     PERCENT,
-    FIXED;
+    FIXED
 
 
 }
