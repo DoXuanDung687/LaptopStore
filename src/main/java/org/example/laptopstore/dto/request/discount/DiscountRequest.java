@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 public class DiscountRequest {
 
     @NotNull(message = "Product ID is required")
-    private Long productId;
+    private String code;
 
     @NotNull(message = "Title is required")
     private String title;
@@ -29,6 +29,9 @@ public class DiscountRequest {
 
     @NotNull(message = "End date is required")
     private LocalDateTime endDate;
+
+    @NotNull(message = "Quantity is required")
+    private Integer quantity;
 
     @NotNull(message = "Is active is required")
     private Boolean isActive;

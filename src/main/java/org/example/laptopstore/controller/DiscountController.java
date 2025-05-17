@@ -33,7 +33,6 @@ public class DiscountController {
     private final DiscountService discountService;
 
     @GetMapping("/page")
-    @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
     public ApiResponse<Object> getDiscountsPagination(
             @RequestParam(defaultValue = "") String keyword,
             @RequestParam(required = false) DiscountType discountType,
@@ -48,9 +47,9 @@ public class DiscountController {
         return ApiResponse.builder().code(HttpStatus.OK.value()).message(Constant.SUCCESS_MESSAGE).data(new PageResponse<>(discountResponses)).build();
     }
 
-    @GetMapping("/{productId}")
-    public ApiResponse<Object> getDiscountByProductId(@PathVariable Long productId) {
-        List<DiscountResponse> discountResponse = discountService.getByProductId(productId);
+    @GetMapping("/{id}")
+    public ApiResponse<Object> getDiscountDetail(@PathVariable Long id) {
+        DiscountResponse discountResponse = discountService.getDiscountById(id);
         return ApiResponse.builder().code(HttpStatus.OK.value()).message(Constant.SUCCESS_MESSAGE).data(discountResponse).build();
     }
 

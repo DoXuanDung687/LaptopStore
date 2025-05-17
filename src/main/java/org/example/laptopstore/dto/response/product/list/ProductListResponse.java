@@ -5,7 +5,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.example.laptopstore.dto.response.brand.BrandResponse;
 import org.example.laptopstore.dto.response.category.CategoryResponse;
-import org.example.laptopstore.dto.response.discount.DiscountUserResponse;
 import org.example.laptopstore.dto.response.image.ImageThumbnailResponse;
 
 import java.time.LocalDateTime;
@@ -22,8 +21,6 @@ public class ProductListResponse {
     private String description;
 
     private ProductOptionListResponse productOption;
-
-    private List<DiscountUserResponse> discounts;
 
     private CategoryResponse category;
 
