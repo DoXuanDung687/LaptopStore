@@ -12,7 +12,6 @@ import org.example.laptopstore.exception.AppException;
 import org.example.laptopstore.exception.ErrorCode;
 import org.example.laptopstore.repository.CartItemRepository;
 import org.example.laptopstore.service.CartItemService;
-import org.example.laptopstore.service.DiscountService;
 import org.example.laptopstore.service.ProductVariantSerivce;
 import org.example.laptopstore.service.UserAccountService;
 import org.modelmapper.ModelMapper;
@@ -20,9 +19,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
 
 @Data
 @Service
@@ -32,16 +30,10 @@ public class CartItemServiceImpl implements CartItemService {
     private final UserAccountService userAccountService;
     private final ProductVariantSerivce productVariantSerivce;
     private final ModelMapper modelMapper;
-    private final DiscountService discountService;
     @Override
     public PageResponse<CartItemResponse> getCartByIdUser(int page, int size, Long idUser) {
         Pageable pageable = PageRequest.of(page, size);
         Page<CartItemResponse> cartItems = cartItemRepository.getCartItems(pageable, idUser);
-        cartItems.stream().map(item -> {
-            BigDecimal discount = discountService.findDiscountByIdProduct(item.getProductId());
-            item.setDiscount(discount);
-            return item;
-        }).toList();
 
         return new PageResponse<>(cartItems);
     }
@@ -81,8 +73,10 @@ public class CartItemServiceImpl implements CartItemService {
         CartItem cartItemEntity = new CartItem();
         if(cartItemRepository.getCartItemExists(cartItem.getProductVariantId(),cartItem.getUserId()) != null){
             CartItem oldCartItem = cartItemRepository.getCartItemExists(cartItem.getProductVariantId(),cartItem.getUserId());
-            oldCartItem.setQuantity(cartItem.getQuantity() + 1);
-            return modelMapper.map(cartItemRepository.save(oldCartItem), CartItemResponse.class);
+            if(Objects.equals(oldCartItem.getProductVariant().getId(), cartItem.getProductVariantId())) {
+                oldCartItem.setQuantity(cartItem.getQuantity() + 1);
+                return modelMapper.map(cartItemRepository.save(oldCartItem), CartItemResponse.class);
+            }
         }
         cartItemEntity.setQuantity(cartItem.getQuantity());
         cartItemEntity.setUser(userAccountService.getUserById(cartItem.getUserId()));

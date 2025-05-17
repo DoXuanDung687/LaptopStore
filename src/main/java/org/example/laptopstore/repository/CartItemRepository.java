@@ -27,6 +27,7 @@ public interface CartItemRepository extends JpaRepository<CartItem, Long> {
     )
     FROM CartItem c
     WHERE c.user.id = :id
+    ORDER BY c.createdAt DESC
 """)
     Page<CartItemResponse> getCartItems(Pageable pageable, @Param("id") Long id);
 
