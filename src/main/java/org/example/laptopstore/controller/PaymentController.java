@@ -4,7 +4,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
-import org.example.laptopstore.dto.request.payment.PaymentRequest;
 import org.example.laptopstore.dto.response.ApiResponse;
 import org.example.laptopstore.dto.response.payment.PaymentResponse;
 import org.example.laptopstore.payment.VNPAYService;
@@ -15,8 +14,6 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -88,7 +85,7 @@ public class PaymentController {
     @PostMapping("/create")
     public ApiResponse<Object> createPayment(
             HttpServletRequest request,
-            @RequestParam int amount,
+            @RequestParam long amount,
             @RequestParam String orderInfo
     ) {
         return ApiResponse.builder()

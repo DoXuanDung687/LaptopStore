@@ -16,6 +16,7 @@ import java.text.ParseException;
 public interface UserAccountService {
 
     User getUserByUsername(String username);
+    User getUserById(Long idUser);
 
     LoginResponse login(LoginRequest request) throws ParseException;
 

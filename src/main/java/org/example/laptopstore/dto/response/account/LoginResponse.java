@@ -19,6 +19,4 @@ public class LoginResponse {
     private String email;
     private String role;
     private String accessToken;
-    private LocalDate vipExpireDate;
-    private BigDecimal balance;
 }

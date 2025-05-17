@@ -18,6 +18,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
@@ -70,4 +71,13 @@ public class DiscountServiceImpl implements DiscountService {
         discount.setIsDelete(true);
         discountRepository.save(discount);
     }
+
+    @Override
+    public BigDecimal findDiscountByIdProduct(Long id) {
+        if(discountRepository.findByIdProduct(id) == null){
+            return BigDecimal.ZERO;
+        }
+        return discountRepository.findByIdProduct(id).getDiscountValue();
+    }
+
 }

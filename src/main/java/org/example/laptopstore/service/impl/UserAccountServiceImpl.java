@@ -77,6 +77,11 @@ public class UserAccountServiceImpl implements UserAccountService {
         return userRepository.findByUsername(username);
     }
 
+    @Override
+    public User getUserById(Long idUser) {
+        return userRepository.findById(idUser).orElseThrow();
+    }
+
     public LoginResponse login(LoginRequest request) throws ParseException {
         // Find user by username
         User user = userRepository.findByUsername(request.getUsername());
