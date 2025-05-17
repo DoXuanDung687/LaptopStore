@@ -29,7 +29,7 @@ public class ImageServiceImpl implements ImageService {
     }
 
     @Override
-    public void deleteImage(String imageUrl) {
+    public boolean deleteImage(String imageUrl) {
         if (imageUrl.startsWith("http://res.cloudinary.com/")) {
             try {
 
@@ -41,10 +41,11 @@ public class ImageServiceImpl implements ImageService {
 
                 // Kiểm tra kết quả trả về
                 String status = (String) result.get("result");
-
+                return status.equals("ok");
             } catch (IOException e) {
                 throw new RuntimeException("Failed to delete image", e);
             }
         }
+        return true;
     }
 }

@@ -17,6 +17,7 @@ import java.util.Optional;
 public interface DiscountRepository extends JpaRepository<Discount, Long>{
 
     List<Discount> findAllByProductAndIsDeleteFalse(Product product);
+    List<Discount> findAllByProductAndIsDeleteFalseAndIsActiveTrue(Product product);
 
     @Query("SELECT d FROM Discount d WHERE d.isDelete = false AND " +
             "((:keyword IS NULL) OR (LOWER(d.title) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +

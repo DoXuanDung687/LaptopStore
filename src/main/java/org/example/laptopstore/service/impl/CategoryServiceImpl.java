@@ -8,7 +8,9 @@ import org.example.laptopstore.entity.Category;
 import org.example.laptopstore.exception.ConflictException;
 import org.example.laptopstore.exception.NotFoundException;
 import org.example.laptopstore.repository.CategoryRepository;
+import org.example.laptopstore.repository.ProductOptionRepository;
 import org.example.laptopstore.repository.ProductRepository;
+import org.example.laptopstore.repository.ProductVariantRepository;
 import org.example.laptopstore.service.CategoryService;
 import org.example.laptopstore.service.ImageService;
 import org.modelmapper.ModelMapper;
@@ -29,6 +31,9 @@ public class CategoryServiceImpl implements CategoryService {
     private final ModelMapper modelMapper;
     private final ImageService imageService;
     private final ProductRepository productRepository;
+    private final ProductOptionRepository productOptionRepository;
+    private final ProductVariantRepository productVariantRepository;
+
     @Override
     public List<CategoryResponse> getAllCategories() {
         return categoryRepository.findAllByIsDeleteFalse()
@@ -83,5 +88,7 @@ public class CategoryServiceImpl implements CategoryService {
         category.setIsDelete(true);
         categoryRepository.save(category);
         productRepository.updateDeleteProductByCategoryId(id);
+        productOptionRepository.updateDeleteProductOptionByCategoryId(id);
+        productVariantRepository.updateDeleteProductVariantByCategoryId(id);
     }
 }
