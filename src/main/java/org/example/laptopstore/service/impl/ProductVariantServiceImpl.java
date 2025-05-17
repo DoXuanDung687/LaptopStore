@@ -2,7 +2,6 @@ package org.example.laptopstore.service.impl;
 
 import lombok.Data;
 import org.example.laptopstore.entity.ProductVariant;
-import org.example.laptopstore.repository.ProductVariantRepository;
 import org.example.laptopstore.service.ProductVariantSerivce;
 import org.springframework.stereotype.Service;
 
