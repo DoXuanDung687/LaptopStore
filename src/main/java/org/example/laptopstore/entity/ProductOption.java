@@ -1,5 +1,6 @@
 package org.example.laptopstore.entity;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -8,6 +9,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -15,6 +18,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Getter
 @Setter
@@ -31,6 +35,9 @@ public class ProductOption {
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
+    @OneToMany(mappedBy = "option", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    List<ProductVariant> productVariants;
+
     @Size(max = 50)
     @NotNull
     @Column(name = "code", nullable = false, length = 50)
@@ -42,7 +49,6 @@ public class ProductOption {
 
     @Column(name = "is_delete")
     private Boolean isDelete;
-
     @Column(name = "cpu")
     private String cpu;
 
@@ -111,4 +117,11 @@ public class ProductOption {
 
     @Column(name = "special_features", columnDefinition = "TEXT")
     private String specialFeatures; // wifi 6, vân tay
+
+    @PrePersist
+    private void prePersist() {
+        if (this.isDelete == null) {
+            this.isDelete = false;
+        }
+    }
 }
