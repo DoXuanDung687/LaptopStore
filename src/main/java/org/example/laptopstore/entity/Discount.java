@@ -35,18 +35,12 @@ public class Discount {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name= " code", unique = true, length = 100)
     @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @OnDelete(action = OnDeleteAction.CASCADE)
-    @JoinColumn(name = "product_id", nullable = false)
-    private Product product;
-
-    @Size(max = 255)
-    @Column(name = "title")
-    private String title;
+    private String code;
 
     @Lob
-    @Column(name = "description")
+    @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
     @NotNull
@@ -60,12 +54,17 @@ public class Discount {
     private BigDecimal discountValue;
 
     @NotNull
+    @Column(name = "quantity", nullable = false)
+    private Integer quantity;
+
+    @NotNull
     @Column(name = "start_date", nullable = false)
     private LocalDateTime startDate;
 
     @NotNull
     @Column(name = "end_date", nullable = false)
     private LocalDateTime endDate;
+
 
     @Column(name = "is_active")
     private Boolean isActive;

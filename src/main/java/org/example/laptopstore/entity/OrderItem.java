@@ -38,7 +38,12 @@ public class OrderItem {
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "product_variant_id", nullable = false)
-    private Product productVariant;
+    private ProductVariant productVariant;
+
+    @Size(max = 50)
+    @NotNull
+    @Column(name = "product_code", nullable = false, length = 50)
+    private String productCode;
 
     @Size(max = 255)
     @NotNull
@@ -56,6 +61,10 @@ public class OrderItem {
     @NotNull
     @Column(name = "price_at_order_time", nullable = false, precision = 10, scale = 2)
     private BigDecimal priceAtOrderTime;
+
+    @NotNull
+    @Column(name = "product_color")
+    private String productColor;
 
     @Column(name = "is_delete")
     private Boolean isDelete;

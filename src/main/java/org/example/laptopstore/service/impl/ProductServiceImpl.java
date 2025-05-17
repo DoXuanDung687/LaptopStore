@@ -3,7 +3,6 @@ package org.example.laptopstore.service.impl;
 import lombok.RequiredArgsConstructor;
 import org.example.laptopstore.dto.request.product.create.ProductCreateRequest;
 import org.example.laptopstore.dto.request.product.update.ProductUpdateRequest;
-import org.example.laptopstore.dto.response.discount.DiscountUserResponse;
 import org.example.laptopstore.dto.response.product.admin.ProductResponse;
 import org.example.laptopstore.dto.response.product.list.ProductListResponse;
 import org.example.laptopstore.dto.response.product.user.ProductOptionDetailUserResponse;
@@ -58,23 +57,14 @@ public class ProductServiceImpl implements ProductService {
     public Page<ProductListResponse> getAllProducts(String keyword, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice, int page, int size, String sortBy, String sortDir) {
         Pageable pageable = PageRequest.of(page, size);
         Page<Product> products = productRepository.getAllProducts(keyword, categoryId, brandId, minPrice, maxPrice, sortBy, sortDir, pageable);
-        return getProductListResponses(products);
+        return products.map(productMapper::toProductListResponse);
     }
 
     @Override
     public Page<ProductListResponse> adminGetAllProducts(String keyword, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice, int page, int size, String sortBy, String sortDir) {
         Pageable pageable = PageRequest.of(page, size);
         Page<Product> products = productRepository.adminGetAllProducts(keyword, categoryId, brandId, minPrice, maxPrice, sortBy, sortDir, pageable);
-        return getProductListResponses(products);
-    }
-
-    private Page<ProductListResponse> getProductListResponses(Page<Product> products) {
-        return products.map(product -> {
-            ProductListResponse productListResponse = productMapper.toProductListResponse(product);
-            List<Discount> discounts = discountRepository.findAllByProductAndIsDeleteFalseAndIsActiveTrue(product);
-            productListResponse.setDiscounts(discounts.stream().map(discount -> modelMapper.map(discount, DiscountUserResponse.class)).toList());
-            return productListResponse;
-        });
+        return products.map(productMapper::toProductListResponse);
     }
 
     @Override
@@ -210,10 +200,7 @@ public class ProductServiceImpl implements ProductService {
         if(productOption.getProduct().getIsDelete()){
             throw new NotFoundException("Product not found");
         }
-        ProductOptionDetailUserResponse productOptionDetailUserResponse = productOptionMapper.productOptionDetailUserResponse(productOption);
-        List<Discount> discounts = discountRepository.findAllByProductAndIsDeleteFalseAndIsActiveTrue(productOption.getProduct());
-        productOptionDetailUserResponse.setDiscounts(discounts.stream().map(discount -> modelMapper.map(discount, DiscountUserResponse.class)).toList());
-        return productOptionDetailUserResponse;
+        return productOptionMapper.productOptionDetailUserResponse(productOption);
     }
 
     @Override

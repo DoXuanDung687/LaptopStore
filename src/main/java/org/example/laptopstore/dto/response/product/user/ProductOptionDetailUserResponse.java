@@ -3,7 +3,6 @@ package org.example.laptopstore.dto.response.product.user;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.example.laptopstore.dto.response.discount.DiscountUserResponse;
 import org.example.laptopstore.dto.response.product.admin.ProductVariantResponse;
 
 import java.math.BigDecimal;
@@ -23,8 +22,6 @@ public class ProductOptionDetailUserResponse {
     List<ProductOptionShortResponse> productOptions;
 
     private String code;
-
-    private List<DiscountUserResponse> discounts;
 
     private BigDecimal price;
 

@@ -16,12 +16,8 @@ import java.util.Optional;
 @Repository
 public interface DiscountRepository extends JpaRepository<Discount, Long>{
 
-    List<Discount> findAllByProductAndIsDeleteFalse(Product product);
-    List<Discount> findAllByProductAndIsDeleteFalseAndIsActiveTrue(Product product);
-
     @Query("SELECT d FROM Discount d WHERE d.isDelete = false AND " +
-            "((:keyword IS NULL) OR (LOWER(d.title) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
-            "OR (LOWER(d.product.name) LIKE LOWER(CONCAT('%', :keyword, '%'))) )" +
+            "(:keyword IS NULL OR LOWER(d.code) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
             "AND (:discountType IS NULL OR d.discountType = :discountType) " +
             "AND (:isActive IS NULL OR d.isActive = :isActive) " +
             "AND (:startDate IS NULL OR d.endDate >= :startDate) " +
@@ -30,4 +26,7 @@ public interface DiscountRepository extends JpaRepository<Discount, Long>{
     Page<Discount> getAllDiscountPagination(String keyword, DiscountType discountType, Boolean isActive, LocalDateTime startDate, LocalDateTime endDate, Pageable pageable);
 
     Optional<Discount> findByIdAndIsDeleteFalse(Long id);
+
+    boolean existsByCodeAndIsDeleteFalse(String code);
+    boolean existsByCodeAndIsDeleteFalseAndIdNot(String code, Long id);
 }
