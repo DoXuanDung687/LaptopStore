@@ -5,6 +5,7 @@ import org.example.laptopstore.dto.request.discount.DiscountRequest;
 import org.example.laptopstore.dto.response.discount.DiscountResponse;
 import org.example.laptopstore.entity.Discount;
 import org.example.laptopstore.entity.Product;
+import org.example.laptopstore.exception.ConflictException;
 import org.example.laptopstore.exception.NotFoundException;
 import org.example.laptopstore.mapper.DiscountMapper;
 import org.example.laptopstore.repository.DiscountRepository;
@@ -28,12 +29,12 @@ import java.util.List;
 public class DiscountServiceImpl implements DiscountService {
 
     private final DiscountRepository discountRepository;
-    private final ProductRepository productRepository;
     private final DiscountMapper discountMapper;
+
     @Override
-    public List<DiscountResponse> getByProductId(Long productId) {
-        Product product = productRepository.findByIdAndIsDeleteFalse(productId).orElseThrow(() -> new NotFoundException("Product not found"));
-        return discountRepository.findAllByProductAndIsDeleteFalse(product).stream().map(discountMapper::toDiscountResponse).toList();
+    public DiscountResponse getDiscountById(Long id) {
+        Discount discount = discountRepository.findByIdAndIsDeleteFalse(id).orElseThrow(() -> new NotFoundException("Discount not found"));
+        return discountMapper.toDiscountResponse(discount);
     }
 
     @Override
@@ -46,21 +47,21 @@ public class DiscountServiceImpl implements DiscountService {
     @Override
     @Transactional
     public DiscountResponse createDiscount(DiscountRequest discountRequest) {
-        Product product = productRepository.findByIdAndIsDeleteFalse(discountRequest.getProductId()).orElseThrow(() -> new NotFoundException("Product not found"));
+        if(discountRepository.existsByCodeAndIsDeleteFalse(discountRequest.getCode())) {
+            throw new ConflictException("Discount code already exists");
+        }
         Discount discount = discountMapper.mapRequestToEntity(discountRequest);
-        discount.setProduct(product);
         return discountMapper.toDiscountResponse(discountRepository.save(discount));
     }
 
     @Override
     @Transactional
     public DiscountResponse updateDiscount(Long id, DiscountRequest discountRequest) {
+        if(discountRepository.existsByCodeAndIsDeleteFalseAndIdNot(discountRequest.getCode(), id)) {
+            throw new ConflictException("Discount code already exists");
+        }
         Discount discount = discountRepository.findByIdAndIsDeleteFalse(id).orElseThrow(() -> new NotFoundException("Discount not found"));
         discountMapper.updateRequestToEntity(discount, discountRequest);
-        if(discountRequest.getProductId().equals(discount.getProduct().getId())){
-            Product product = productRepository.findByIdAndIsDeleteFalse(discountRequest.getProductId()).orElseThrow(() -> new NotFoundException("Product not found"));
-            discount.setProduct(product);
-        }
         return discountMapper.toDiscountResponse(discountRepository.save(discount));
     }
 

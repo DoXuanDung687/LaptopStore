@@ -3,7 +3,6 @@ package org.example.laptopstore.dto.response.discount;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.example.laptopstore.dto.response.product.ProductDiscountResponse;
 import org.example.laptopstore.util.enums.DiscountType;
 
 import java.math.BigDecimal;
@@ -16,7 +15,7 @@ public class DiscountResponse {
 
     private Long id;
 
-    private String title;
+    private String code;
 
     private String description;
 
@@ -27,8 +26,6 @@ public class DiscountResponse {
     private LocalDateTime startDate;
 
     private LocalDateTime endDate;
-
-    private ProductDiscountResponse product;
 
     private Boolean isActive;
 
