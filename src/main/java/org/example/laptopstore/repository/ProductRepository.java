@@ -58,12 +58,6 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
                 )
             END DESC,
             CASE
-                WHEN :sortBy = 'favoriteCount' AND :sortDir = 'asc' THEN SIZE(p.favoriteUsers)
-            END ASC,
-            CASE
-                WHEN :sortBy = 'favoriteCount' AND :sortDir = 'desc' THEN SIZE(p.favoriteUsers)
-            END DESC,
-            CASE
                 WHEN :sortBy = 'price' AND :sortDir = 'asc' THEN (
                     SELECT MIN(po2.price) FROM ProductOption po2 WHERE po2.product = p
                 )
@@ -126,12 +120,6 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
                     JOIN pv.option opt
                     WHERE opt.product = p
                 )
-            END DESC,
-            CASE
-                WHEN :sortBy = 'favoriteCount' AND :sortDir = 'asc' THEN SIZE(p.favoriteUsers)
-            END ASC,
-            CASE
-                WHEN :sortBy = 'favoriteCount' AND :sortDir = 'desc' THEN SIZE(p.favoriteUsers)
             END DESC,
             CASE
                 WHEN :sortBy = 'price' AND :sortDir = 'asc' THEN (

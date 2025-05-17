@@ -45,8 +45,8 @@ public class Order {
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
-    @JoinColumn(name = "address_id", nullable = false)
-    private Address address;
+    @JoinColumn(name = "info_user_receive", nullable = false)
+    private InfoUserReceive infoUserReceive;
 
     @NotNull
     @ColumnDefault("'PENDING'")
