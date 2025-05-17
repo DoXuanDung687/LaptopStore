@@ -57,10 +57,6 @@ public class User {
     @Column(name = "phone", length = 20)
     private String phone;
 
-    @ManyToMany(mappedBy = "favoriteUsers", fetch = FetchType.LAZY)
-    @JsonIgnore
-    private List<Product> favoriteProducts;
-
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "role_id", nullable = false)

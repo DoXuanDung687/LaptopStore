@@ -19,41 +19,33 @@ import org.hibernate.annotations.OnDeleteAction;
 @Getter
 @Setter
 @Entity
-@Table(name = "addresses")
-public class Address {
+@Table(name = "info_user_receives")
+public class InfoUserReceive {
     @Id
     @Column(name = "id", nullable = false)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @OnDelete(action = OnDeleteAction.CASCADE)
-    @JoinColumn(name = "user_id", nullable = false)
-    private User user;
-
     @Size(max = 50)
-    @Column(name = "street_number", length = 50)
-    private String streetNumber;
+    @Column(name = "street_number", length = 100, nullable = false)
+    @NotNull
+    private String detailAddress;
 
-    @Size(max = 100)
-    @Column(name = "street_name", length = 100)
-    private String streetName;
+    @Column(name = "full_name", length = 100, nullable = false)
+    @NotNull
+    private String fullName;
 
-    @Size(max = 100)
-    @Column(name = "ward", length = 100)
-    private String ward;
+    @Column(name = "phone_number", length = 15, nullable = false)
+    @NotNull
+    private String phoneNumber;
 
-    @Size(max = 100)
-    @Column(name = "district", length = 100)
-    private String district;
+    @Column(name = "email", nullable = false)
+    @NotNull
+    private String email;
 
-    @Size(max = 100)
-    @Column(name = "city", length = 100)
-    private String city;
-
-    @Column(name = "is_default")
-    private Boolean isDefault;
-
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "ward_id")
+    @NotNull
+    private Ward ward;
 
 }
