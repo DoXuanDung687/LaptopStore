@@ -72,12 +72,6 @@ public class DiscountServiceImpl implements DiscountService {
         discountRepository.save(discount);
     }
 
-    @Override
-    public BigDecimal findDiscountByIdProduct(Long id) {
-        if(discountRepository.findByIdProduct(id) == null){
-            return BigDecimal.ZERO;
-        }
-        return discountRepository.findByIdProduct(id).getDiscountValue();
-    }
+
 
 }

@@ -17,5 +17,4 @@ public interface DiscountService {
     DiscountResponse createDiscount(DiscountRequest discountRequest);
     DiscountResponse updateDiscount(Long id, DiscountRequest discountRequest);
     void deleteDiscount(Long id);
-    BigDecimal findDiscountByIdProduct(Long id);
 }
