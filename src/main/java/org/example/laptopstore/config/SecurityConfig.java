@@ -42,7 +42,8 @@ public class SecurityConfig {
             "api/v1/auth/register",
             "/api/v1/brands/all",
             "/api/v1/categories/all",
-            "/api/v1/discounts/**"
+            "/api/v1/discounts/**",
+            "/api/v1/products/**",
     };
 
     @Bean

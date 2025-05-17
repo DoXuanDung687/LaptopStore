@@ -9,6 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -50,4 +51,13 @@ public class ProductVariant {
     @Column(name = "image_url")
     private String imageUrl;
 
+    @Column(name = "is_delete")
+    private Boolean isDelete;
+
+    @PrePersist
+    public void prePersist() {
+        if (this.isDelete == null) {
+            this.isDelete = false;
+        }
+    }
 }

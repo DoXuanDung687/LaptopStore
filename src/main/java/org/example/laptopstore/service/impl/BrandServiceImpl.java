@@ -11,7 +11,9 @@ import org.example.laptopstore.exception.NotFoundException;
 import org.example.laptopstore.mapper.BrandMapper;
 import org.example.laptopstore.repository.BrandRepository;
 import org.example.laptopstore.repository.CountryRepository;
+import org.example.laptopstore.repository.ProductOptionRepository;
 import org.example.laptopstore.repository.ProductRepository;
+import org.example.laptopstore.repository.ProductVariantRepository;
 import org.example.laptopstore.service.BrandService;
 import org.example.laptopstore.service.ImageService;
 import org.springframework.data.domain.Page;
@@ -32,6 +34,8 @@ public class BrandServiceImpl implements BrandService {
     private final BrandMapper brandMapper;
     private final CountryRepository countryRepository;
     private final ProductRepository productRepository;
+    private final ProductOptionRepository productOptionRepository;
+    private final ProductVariantRepository productVariantRepository;
 
     @Override
     public List<BrandResponse> getAllBrands() {
@@ -99,5 +103,7 @@ public class BrandServiceImpl implements BrandService {
         brand.setIsDelete(true);
         brandRepository.save(brand);
         productRepository.updateDeleteProductByBrandId(id);
+        productOptionRepository.updateDeleteProductOptionByBrandId(id);
+        productVariantRepository.updateDeleteProductVariantByBrandId(id);
     }
 }
