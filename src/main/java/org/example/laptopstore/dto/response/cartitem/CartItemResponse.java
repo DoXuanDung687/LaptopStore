@@ -10,21 +10,42 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 public class CartItemResponse {
     private Long id;
-    private Long productId;
-    private String name;
-    private String description;
-    private BigDecimal price;
-    private String image;
+    private Long variantId;
+    private String productName;
+    private String productCode;
+    private String cpu;
+    private String ram;
+    private String storage;
+    private String gpu;
+    private String color;
+    private BigDecimal basePrice;
+    private String imageUrl;
     private Integer quantity;
-    public CartItemResponse(Long id, Long productId, String name, String description,
-                            BigDecimal price, BigDecimal priceWithColor,
-                            String image, int quantity) {
+
+    public CartItemResponse(Long id,
+                            Long variantId,
+                            String productName,
+                            String productCode,
+                            String cpu,
+                            String ram,
+                            String storage,
+                            String gpu,
+                            String color,
+                            BigDecimal basePrice,
+                            BigDecimal priceDiff,
+                            String imageUrl,
+                            Integer quantity) {
         this.id = id;
-        this.productId = productId;
-        this.name = name;
-        this.description = description;
-        this.price = price.add(priceWithColor);
-        this.image = image;
+        this.variantId = variantId;
+        this.productName = productName;
+        this.productCode = productCode;
+        this.cpu = cpu;
+        this.ram = ram;
+        this.storage = storage;
+        this.gpu = gpu;
+        this.color = color;
+        this.basePrice = basePrice.add(priceDiff);
+        this.imageUrl = imageUrl;
         this.quantity = quantity;
     }
 

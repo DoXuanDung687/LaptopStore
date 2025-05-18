@@ -5,4 +5,5 @@ import java.util.List;
 
 public interface WardService {
     List<Ward> getWardsByDistrictId(Integer districtId);
+    Ward getWardById(Integer wardId);
 }

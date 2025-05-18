@@ -25,6 +25,8 @@ public class DiscountResponse {
 
     private LocalDateTime startDate;
 
+    private Integer quantity;
+
     private LocalDateTime endDate;
 
     private Boolean isActive;

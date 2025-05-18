@@ -4,16 +4,21 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
+import org.example.laptopstore.dto.request.payment.PaymentCheck;
 import org.example.laptopstore.dto.response.ApiResponse;
 import org.example.laptopstore.dto.response.payment.PaymentResponse;
+import org.example.laptopstore.entity.District;
 import org.example.laptopstore.payment.VNPAYService;
 import org.example.laptopstore.service.PaymentService;
+import org.example.laptopstore.util.Constant;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -42,6 +47,7 @@ public class PaymentController {
                 .data(response)
                 .build();
     }
+
     @GetMapping("/{id}")
     public ApiResponse<Object> getPaymentById(@PathVariable Long id) {
         PaymentResponse response = paymentService.getPaymentById(id);
@@ -94,6 +100,9 @@ public class PaymentController {
                 .build();
     }
 
-
+    @PostMapping("/check")
+    public ApiResponse<Object> getPaymentCheck(@RequestBody PaymentCheck paymentCheck) {
+        return ApiResponse.builder().code(HttpStatus.OK.value()).message(Constant.SUCCESS_MESSAGE).data(paymentService.setPaymentCheck(paymentCheck)).build();
+    }
 
 } 

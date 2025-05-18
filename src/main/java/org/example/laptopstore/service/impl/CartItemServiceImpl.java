@@ -74,7 +74,7 @@ public class CartItemServiceImpl implements CartItemService {
         if(cartItemRepository.getCartItemExists(cartItem.getProductVariantId(),cartItem.getUserId()) != null){
             CartItem oldCartItem = cartItemRepository.getCartItemExists(cartItem.getProductVariantId(),cartItem.getUserId());
             if(Objects.equals(oldCartItem.getProductVariant().getId(), cartItem.getProductVariantId())) {
-                oldCartItem.setQuantity(cartItem.getQuantity() + 1);
+                oldCartItem.setQuantity(oldCartItem.getQuantity() + 1);
                 return modelMapper.map(cartItemRepository.save(oldCartItem), CartItemResponse.class);
             }
         }

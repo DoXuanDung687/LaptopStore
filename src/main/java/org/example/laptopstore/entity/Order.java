@@ -65,6 +65,10 @@ public class Order {
     @Column(name = "payment_method", nullable = false)
     private PaymentMethod paymentMethod;
 
+    @Lob
+    @Column(name = "note", columnDefinition = "TEXT")
+    private String note;
+
     @Column(name = "is_delete")
     private Boolean isDelete;
 

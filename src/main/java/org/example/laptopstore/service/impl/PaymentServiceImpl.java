@@ -1,16 +1,20 @@
 package org.example.laptopstore.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.example.laptopstore.dto.request.payment.PaymentCheck;
 import org.example.laptopstore.dto.request.payment.PaymentRequest;
 import org.example.laptopstore.dto.response.payment.PaymentResponse;
+import org.example.laptopstore.entity.Order;
 import org.example.laptopstore.entity.Payment;
 import org.example.laptopstore.entity.User;
 import org.example.laptopstore.exception.AppException;
 import org.example.laptopstore.exception.ErrorCode;
 import org.example.laptopstore.repository.PaymentRepository;
 import org.example.laptopstore.repository.UserRepository;
+import org.example.laptopstore.service.OrderSerivce;
 import org.example.laptopstore.service.PaymentService;
 import org.example.laptopstore.service.UserAccountService;
+import org.example.laptopstore.util.enums.PaymentStatus;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +30,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final ModelMapper modelMapper;
     private final PaymentRepository paymentRepository;
     private final UserRepository userRepository;
+    private final OrderSerivce orderSerivce;
 
     @Transactional
     @Override
@@ -95,4 +100,27 @@ public class PaymentServiceImpl implements PaymentService {
         }
         paymentRepository.deleteById(id);
     }
+
+    @Override
+    public PaymentCheck setPaymentCheck(PaymentCheck paymentCheck) {
+        Order order = orderSerivce.findById(paymentCheck.getOrderId());
+
+        // Gán order và user vào payment
+        Payment payment = new Payment();
+        payment.setOrder(order);
+        payment.setUser(userAccountService.getUserById(paymentCheck.getUserId()));
+        payment.setAmount(paymentCheck.getAmount());
+        payment.setPaymentDate(LocalDateTime.now());
+
+        // Xử lý trạng thái đơn hàng
+        if (paymentCheck.getType() == 0) {
+            order.setPaymentStatus(PaymentStatus.PAID);
+        } else {
+            order.setPaymentStatus(PaymentStatus.UNPAID);
+        }
+
+        orderSerivce.saved(order);
+        return modelMapper.map(paymentRepository.save(payment), PaymentCheck.class);
+    }
+
 }

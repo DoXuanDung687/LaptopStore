@@ -12,14 +12,14 @@ public interface CartItemRepository extends JpaRepository<CartItem, Long> {
     @Query("""
     SELECT NEW org.example.laptopstore.dto.response.cartitem.CartItemResponse(
         c.id,
-        c.productVariant.option.product.id,
-        CONCAT(c.productVariant.option.product.name, ' ', c.productVariant.option.code),
-        CONCAT(
-            c.productVariant.option.cpu, ', ',
-            c.productVariant.option.ram, ', ',
-            c.productVariant.option.storage, ', ',
-            c.productVariant.option.gpu, ', Màu ', c.productVariant.color
-        ),
+        c.productVariant.id,
+        c.productVariant.option.product.name,
+        c.productVariant.option.code,
+        c.productVariant.option.cpu,
+        c.productVariant.option.ram,
+        c.productVariant.option.storage,
+        c.productVariant.option.gpu,
+        concat('Màu ', c.productVariant.color),
         c.productVariant.option.price,
         c.productVariant.priceDiff,
         c.productVariant.imageUrl,
