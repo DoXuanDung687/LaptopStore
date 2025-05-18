@@ -6,9 +6,9 @@ import org.example.laptopstore.dto.request.product.update.ProductUpdateRequest;
 import org.example.laptopstore.dto.response.product.admin.ProductResponse;
 import org.example.laptopstore.dto.response.product.list.ProductListResponse;
 import org.example.laptopstore.dto.response.product.user.ProductOptionDetailUserResponse;
+import org.example.laptopstore.dto.response.product.user.ProductOptionListUserResponse;
 import org.example.laptopstore.entity.Brand;
 import org.example.laptopstore.entity.Category;
-import org.example.laptopstore.entity.Discount;
 import org.example.laptopstore.entity.ImageThumbnail;
 import org.example.laptopstore.entity.Product;
 import org.example.laptopstore.entity.ProductOption;
@@ -18,10 +18,11 @@ import org.example.laptopstore.mapper.ProductMapper;
 import org.example.laptopstore.mapper.ProductOptionMapper;
 import org.example.laptopstore.repository.BrandRepository;
 import org.example.laptopstore.repository.CategoryRepository;
-import org.example.laptopstore.repository.DiscountRepository;
 import org.example.laptopstore.repository.ImageThumbnailRepository;
+import org.example.laptopstore.repository.OrderItemsRepository;
 import org.example.laptopstore.repository.ProductOptionRepository;
 import org.example.laptopstore.repository.ProductRepository;
+import org.example.laptopstore.repository.ProductReviewRepository;
 import org.example.laptopstore.repository.ProductVariantRepository;
 import org.example.laptopstore.service.ImageService;
 import org.example.laptopstore.service.ProductService;
@@ -51,20 +52,21 @@ public class ProductServiceImpl implements ProductService {
     private final CategoryRepository categoryRepository;
     private final ProductVariantRepository productVariantRepository;
     private final ProductOptionMapper productOptionMapper;
-    private final DiscountRepository discountRepository;
+    private final OrderItemsRepository orderItemsRepository;
+    private final ProductReviewRepository productReviewRepository;
 
     @Override
-    public Page<ProductListResponse> getAllProducts(String keyword, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice, int page, int size, String sortBy, String sortDir) {
+    public Page<ProductOptionListUserResponse> getAllProducts(String keyword, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice, int page, int size, String sortBy, String sortDir) {
         Pageable pageable = PageRequest.of(page, size);
-        Page<Product> products = productRepository.getAllProducts(keyword, categoryId, brandId, minPrice, maxPrice, sortBy, sortDir, pageable);
-        return products.map(productMapper::toProductListResponse);
+        Page<ProductOption> productOptions = productOptionRepository.getAllProductOptions(keyword, categoryId, brandId, minPrice, maxPrice, sortBy, sortDir, pageable);
+        return productOptions.map(productOption -> productMapper.toProductListUserResponse(productOption, productReviewRepository.ratingAverageProductOption(productOption.getId()), orderItemsRepository.countProductOptionSold(productOption.getId())));
     }
 
     @Override
     public Page<ProductListResponse> adminGetAllProducts(String keyword, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice, int page, int size, String sortBy, String sortDir) {
         Pageable pageable = PageRequest.of(page, size);
         Page<Product> products = productRepository.adminGetAllProducts(keyword, categoryId, brandId, minPrice, maxPrice, sortBy, sortDir, pageable);
-        return products.map(productMapper::toProductListResponse);
+        return products.map(product -> productMapper.toProductListAdminResponse(product, productReviewRepository.ratingAverageProduct(product.getId()), orderItemsRepository.countProductSold(product.getId())));
     }
 
     @Override
@@ -100,7 +102,7 @@ public class ProductServiceImpl implements ProductService {
         }).toList();
         List<ProductOption> productOptionsSave = productOptionRepository.saveAll(productOptions);
         productSave.setProductOptions(productOptionsSave);
-        return productMapper.toResponse(productSave);
+        return productMapper.toResponse(productSave, false);
     }
 
     @Override
@@ -173,7 +175,7 @@ public class ProductServiceImpl implements ProductService {
             product.setProductOptions(productOptions);
         }
         Product productSave = productRepository.save(product);
-        return productMapper.toResponse(productSave);
+        return productMapper.toResponse(productSave, false);
     }
 
     private List<ImageThumbnail> uploadImageProduct(Product product, List<MultipartFile> listImageThumbnail) {
@@ -191,7 +193,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public ProductResponse getDetailAdmin(Long productId) {
         Product product = productRepository.findByIdAndIsDeleteFalse(productId).orElseThrow(() -> new NotFoundException("Product not found"));
-        return productMapper.toResponse(product);
+        return productMapper.toResponse(product, true);
     }
 
     @Override
@@ -200,7 +202,10 @@ public class ProductServiceImpl implements ProductService {
         if(productOption.getProduct().getIsDelete()){
             throw new NotFoundException("Product not found");
         }
-        return productOptionMapper.productOptionDetailUserResponse(productOption);
+        ProductOptionDetailUserResponse productOptionDetailUserResponse = productOptionMapper.productOptionDetailUserResponse(productOption);
+        productOptionDetailUserResponse.setSalesCount(orderItemsRepository.countProductOptionSold(productOption.getProduct().getId()));
+        productOptionDetailUserResponse.setRatingAverage(productReviewRepository.ratingAverageProductOption(productOption.getProduct().getId()));
+        return productOptionDetailUserResponse;
     }
 
     @Override

@@ -41,8 +41,8 @@ public class ProductReview {
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
-    @JoinColumn(name = "product_id", nullable = false)
-    private Product product;
+    @JoinColumn(name = "product_option_id", nullable = false)
+    private ProductOption productOption;
 
     @NotNull
     @Min(1)
