@@ -8,8 +8,8 @@ import lombok.Data;
 @Data
 public class ProductReviewRequest {
 
-    @NotNull(message = "User ID is required")
-    private Long productId;
+    @NotNull(message = "ProductOption is required")
+    private Long productOptionId;
 
     @NotNull(message = "Rating must be between 1 and 5")
     @Min(value = 1, message = "Rating must be between 1 and 5")
