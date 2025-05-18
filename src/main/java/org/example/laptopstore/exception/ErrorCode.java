@@ -11,6 +11,7 @@ import static org.example.laptopstore.util.Constant.EMAIL_REQUIRED_MESSAGE;
 import static org.example.laptopstore.util.Constant.ERROR_LIST_EMPTY_MESSAGE;
 import static org.example.laptopstore.util.Constant.ERROR_TOKEN_INVALID_MESSAGE;
 import static org.example.laptopstore.util.Constant.INVALID_PASSWORD_FAIL;
+import static org.example.laptopstore.util.Constant.NOT_ENOUGH_QUANTITY_SYSTEM;
 import static org.example.laptopstore.util.Constant.NOT_FOUND;
 import static org.example.laptopstore.util.Constant.NO_CONTENT_MESSAGE;
 import static org.example.laptopstore.util.Constant.PAYMENT_NOT_VALID;
@@ -34,6 +35,7 @@ public enum ErrorCode {
     PAYMENT_NOT_FOUND(NOT_FOUND,PAYMENT_NOT_VALID,HttpStatus.BAD_REQUEST),
     VIP_TYPE_NOT_FOUND(NOT_FOUND, VIP_TYPE_ERROR, HttpStatus.NOT_FOUND),
     VIP_PACKAGE_NOT_FOUND(NOT_FOUND, VIP_PACKAGE_ERROR, HttpStatus.NOT_FOUND),
+    NOT_ENOUGH_QUANTITY(NOT_FOUND, NOT_ENOUGH_QUANTITY_SYSTEM, HttpStatus.NOT_FOUND),
     INVALID_PASSWORD(BAD_REQUEST, INVALID_PASSWORD_FAIL, HttpStatus.BAD_REQUEST);
 
     private final int code;

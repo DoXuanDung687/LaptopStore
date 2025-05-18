@@ -29,7 +29,7 @@ public class Constant {
     public static final String NOT_FOUND_ROLE = "Role not found";
     public static final String VIP_TYPE_ERROR = "Type not found";
     public static final String VIP_PACKAGE_ERROR = "Package not found";
-
+    public static final String NOT_ENOUGH_QUANTITY_SYSTEM ="Not enough quantity";
     //Genre Messages
     public static final String GENRE_NOT_FOUND = "Genre not found";
     public static final String GENRE_NAME_REQUIRED = "Genre name is required";

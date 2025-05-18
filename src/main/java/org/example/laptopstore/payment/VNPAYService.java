@@ -32,7 +32,7 @@ public class VNPAYService {
     private final PaymentService paymentService;
     private final TokenService tokenService;
     private static final Logger logger = LoggerFactory.getLogger(VNPAYService.class);
-    public String createOrder(HttpServletRequest request, int amount, String orderInfor){
+    public String createOrder(HttpServletRequest request, long  amount, String orderInfor){
         //Các bạn có thể tham khảo tài liệu hướng dẫn và điều chỉnh các tham số
         String vnp_Version = "2.1.0";
         String vnp_Command = "pay";
@@ -47,14 +47,11 @@ public class VNPAYService {
         vnp_Params.put("vnp_TmnCode", vnp_TmnCode);
         vnp_Params.put("vnp_Amount", String.valueOf(amount*100));
         vnp_Params.put("vnp_CurrCode", "VND");
-
         vnp_Params.put("vnp_TxnRef", vnp_TxnRef);
         vnp_Params.put("vnp_OrderInfo", orderInfor);
         vnp_Params.put("vnp_OrderType", orderType);
-
         String locate = "vn";
         vnp_Params.put("vnp_Locale", locate);
-
         vnp_Params.put("vnp_ReturnUrl", VNPAYConfig.vnp_Returnurl);
         vnp_Params.put("vnp_IpAddr", vnp_IpAddr);
 

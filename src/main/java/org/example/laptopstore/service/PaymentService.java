@@ -1,7 +1,7 @@
 package org.example.laptopstore.service;
 
 
-import org.example.laptopstore.dto.request.account.UserAccountRequest;
+import org.example.laptopstore.dto.request.payment.PaymentCheck;
 import org.example.laptopstore.dto.request.payment.PaymentRequest;
 import org.example.laptopstore.dto.response.payment.PaymentResponse;
 
@@ -15,4 +15,5 @@ public interface PaymentService {
     List<PaymentResponse> getAllPayments();
     List<PaymentResponse> getPaymentsByUserId(Long userId);
     void deletePayment(Long id);
+    PaymentCheck setPaymentCheck(PaymentCheck paymentCheck);
 }

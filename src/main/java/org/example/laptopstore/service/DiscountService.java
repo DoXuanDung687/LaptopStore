@@ -2,9 +2,11 @@ package org.example.laptopstore.service;
 
 import org.example.laptopstore.dto.request.discount.DiscountRequest;
 import org.example.laptopstore.dto.response.discount.DiscountResponse;
+import org.example.laptopstore.entity.Discount;
 import org.example.laptopstore.util.enums.DiscountType;
 import org.springframework.data.domain.Page;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public interface DiscountService {

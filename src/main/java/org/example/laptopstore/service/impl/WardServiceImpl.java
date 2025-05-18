@@ -18,4 +18,9 @@ public class WardServiceImpl implements WardService {
     public List<Ward> getWardsByDistrictId(Integer districtId) {
         return wardRepository.findByDistrictId(districtId);
     }
+
+    @Override
+    public Ward getWardById(Integer wardId) {
+        return wardRepository.findById(wardId).orElse(null);
+    }
 }
