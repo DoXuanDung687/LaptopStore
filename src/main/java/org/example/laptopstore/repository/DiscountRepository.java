@@ -29,4 +29,6 @@ public interface DiscountRepository extends JpaRepository<Discount, Long>{
 
     boolean existsByCodeAndIsDeleteFalse(String code);
     boolean existsByCodeAndIsDeleteFalseAndIdNot(String code, Long id);
+
+    Discount findDiscountByCode(String code);
 }

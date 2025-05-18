@@ -10,6 +10,7 @@ import org.example.laptopstore.entity.OrderItem;
 import org.example.laptopstore.entity.ProductVariant;
 import org.example.laptopstore.repository.OrderItemsRepository;
 import org.example.laptopstore.repository.OrderRepository;
+import org.example.laptopstore.service.DiscountService;
 import org.example.laptopstore.service.InfoUserReceiveService;
 import org.example.laptopstore.service.OrderSerivce;
 import org.example.laptopstore.service.ProductVariantSerivce;
@@ -34,6 +35,7 @@ public class OrderServiceImpl implements OrderSerivce {
     private final OrderRepository orderRepository;
     private final OrderItemsRepository orderItemsRepository;
     private final ModelMapper modelMapper;
+    private final DiscountService discountService;
     @Override
     public OrderResponse insertOrder(OrderRequest orderRequest) {
         // Khởi tạo và lưu thông tin người nhận hàng
@@ -53,6 +55,7 @@ public class OrderServiceImpl implements OrderSerivce {
         order.setPaymentMethod(orderRequest.getPaymentMethod());
         order.setNote(orderRequest.getNote());
         order.setStatus(OrderStatus.PENDING);
+        discountService.miniusDiscount(orderRequest.getDiscountId());
         Order savedOrder = orderRepository.save(order);
 
         // Lưu các sản phẩm trong đơn hàng
