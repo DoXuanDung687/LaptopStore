@@ -8,7 +8,7 @@ import java.text.ParseException;
 
 public interface ProductReviewService {
 
-    Page<ProductReviewResponse> getAllProductReviewByProduct(Long productId, int page, int size);
+    Page<ProductReviewResponse> getAllProductReviewByProduct(Long productOptionId, int page, int size);
     ProductReviewResponse createProductReview(ProductReviewRequest productReviewRequest) throws ParseException;
 
     void deleteProductReview(Long productReviewId);

@@ -25,7 +25,11 @@ public class ProductResponse {
 
     private BrandResponse brand;
 
-    List<ImageThumbnailResponse> images;
+    private Long salesCount;
+
+    private Double ratingAverage;
+
+    private List<ImageThumbnailResponse> images;
 
     private LocalDateTime createdAt;
 

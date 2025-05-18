@@ -11,4 +11,10 @@ public interface OrderItemsRepository extends JpaRepository<OrderItem, Long> {
     @Query("SELECT SUM((oi.priceAtOrderTime * oi.quantity) - oi.quantity) FROM OrderItem oi WHERE oi.order.id = :orderId")
     BigDecimal countTotal(@Param("orderId") Long orderId);
 
+    @Query("SELECT COALESCE(SUM(oi.quantity), 0)  FROM OrderItem oi WHERE oi.productVariant.option.id = :productOptionId")
+    long countProductOptionSold(Long productOptionId);
+
+    @Query("SELECT COALESCE(SUM(oi.quantity), 0)  FROM OrderItem oi WHERE oi.productVariant.option.product.id = :productId")
+    long countProductSold(Long productId);
+
 }

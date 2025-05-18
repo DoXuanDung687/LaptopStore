@@ -9,6 +9,7 @@ import org.example.laptopstore.dto.response.PageResponse;
 import org.example.laptopstore.dto.response.product.admin.ProductResponse;
 import org.example.laptopstore.dto.response.product.list.ProductListResponse;
 import org.example.laptopstore.dto.response.product.user.ProductOptionDetailUserResponse;
+import org.example.laptopstore.dto.response.product.user.ProductOptionListUserResponse;
 import org.example.laptopstore.service.ProductService;
 import org.example.laptopstore.util.Constant;
 import org.springframework.data.domain.Page;
@@ -44,7 +45,7 @@ public class ProductController {
                                               @RequestParam(defaultValue = "10") int size,
                                               @RequestParam(defaultValue = "createdAt") String sortBy,
                                               @RequestParam(defaultValue = "asc") String sortDir) {
-        Page<ProductListResponse> productListResponse = productService.getAllProducts(keyword, categoryId, brandId, minPrice, maxPrice, page-1, size, sortBy, sortDir);
+        Page<ProductOptionListUserResponse> productListResponse = productService.getAllProducts(keyword, categoryId, brandId, minPrice, maxPrice, page-1, size, sortBy, sortDir);
         return ApiResponse.builder()
                 .code(HttpStatus.OK.value())
                 .message(Constant.SUCCESS_MESSAGE)

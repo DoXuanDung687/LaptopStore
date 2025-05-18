@@ -29,13 +29,13 @@ public class ProductReviewController {
 
     private final ProductReviewService productReviewService;
 
-    @GetMapping("/{productId}")
+    @GetMapping("/{productOptionId}")
     public ApiResponse<Object> getAllProductReviewsByProductId(
-            @PathVariable Long productId,
+            @PathVariable Long productOptionId,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "5") int size
     ) {
-        Page<ProductReviewResponse> productReviewResponsePage = productReviewService.getAllProductReviewByProduct(productId, page - 1, size);
+        Page<ProductReviewResponse> productReviewResponsePage = productReviewService.getAllProductReviewByProduct(productOptionId, page - 1, size);
         return ApiResponse.builder().code(HttpStatus.OK.value()).message(Constant.SUCCESS_MESSAGE).data(new PageResponse<>(productReviewResponsePage)).build();
     }
 

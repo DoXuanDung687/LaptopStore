@@ -16,6 +16,10 @@ public class ProductOptionResponse {
 
     List<ProductVariantResponse> productVariants;
 
+    private Long salesCount;
+
+    private Double ratingAverage;
+
     private String code;
 
     private BigDecimal price;
