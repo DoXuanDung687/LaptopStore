@@ -20,4 +20,6 @@ public interface OrderSerivce {
     void restoreOrderToSystem();
 
     PageResponse<HistoryOrder> getHistoryOrders(Pageable pageable, Long userId, OrderStatus status, String sort);
+
+    OrderResponse refund(Long orderId);
 }

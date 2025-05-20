@@ -75,6 +75,14 @@ public class AuthController {
                 .build();
     }
 
+    @GetMapping("/balance/{id}")
+    public ApiResponse<Object> getBalance(@PathVariable Long id) {
+        return ApiResponse.builder()
+                .message(SUCCESS_MESSAGE)
+                .code(SUCCESS)
+                .data(userService.getBalance(id))
+                .build();
+    }
 
 
 } 

@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.example.laptopstore.util.enums.OrderStatus;
+import org.example.laptopstore.util.enums.PaymentStatus;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -21,4 +22,5 @@ public class HistoryOrder {
     private String detailAddress;
     private BigDecimal discount;
     private OrderStatus orderStatus;
+    private PaymentStatus paymentStatus;
 }

@@ -7,9 +7,7 @@ public enum PaymentStatus {
     UNPAID,
     PAID,
     FAILED,
+    REFUNDED_SUCCESSFUL,
     REFUNDED;
-
-
-
 
 }

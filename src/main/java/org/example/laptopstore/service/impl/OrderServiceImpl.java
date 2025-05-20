@@ -64,7 +64,17 @@ public class OrderServiceImpl implements OrderSerivce {
         Order order = new Order();
         order.setUser(userAccountService.getUserById(orderRequest.getUserId()));
         order.setInfoUserReceive(savedInfo);
-        order.setPaymentStatus(PaymentStatus.UNPAID);
+        if(orderRequest.getPaymentMethod().equals(PaymentMethod.IN_APP)){
+            BigDecimal total = BigDecimal.ZERO;
+            for(OrderProductRequest orderProductRequest : orderRequest.getOrderProductRequestList()){
+                total = total.add(orderProductRequest.getPriceAtOrderTime());
+            }
+            order.setPaymentStatus(PaymentStatus.PAID);
+            userAccountService.updateBalance(orderRequest.getUserId(),total);
+        }
+        else {
+            order.setPaymentStatus(PaymentStatus.UNPAID);
+        }
         order.setPaymentMethod(orderRequest.getPaymentMethod());
         order.setNote(orderRequest.getNote());
         order.setStatus(OrderStatus.PENDING);
@@ -173,6 +183,7 @@ public class OrderServiceImpl implements OrderSerivce {
             historyOrder.setNumberPhone(order.getInfoUserReceive().getPhoneNumber());
             historyOrder.setEmail(order.getInfoUserReceive().getEmail());
             historyOrder.setOrderStatus(order.getStatus());
+            historyOrder.setPaymentStatus(order.getPaymentStatus());
             listHistoryOrders.add(historyOrder);
         }
 
@@ -185,7 +196,14 @@ public class OrderServiceImpl implements OrderSerivce {
         return new PageResponse<>(pageHistoryOrder);
     }
 
-
+    @Override
+    public OrderResponse refund(Long orderId) {
+        Order order = orderRepository.findById(orderId).orElse(null);
+        order.setPaymentStatus(PaymentStatus.REFUNDED);
+        order.setStatus(OrderStatus.CANCELLED);
+        orderRepository.save(order);
+        return new OrderResponse(order.getId());
+    }
 
 
 }

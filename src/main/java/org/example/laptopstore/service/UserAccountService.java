@@ -11,6 +11,7 @@ import org.example.laptopstore.dto.response.user.UserAdminResponse;
 import org.example.laptopstore.entity.User;
 import org.springframework.data.domain.Page;
 
+import java.math.BigDecimal;
 import java.text.ParseException;
 
 public interface UserAccountService {
@@ -31,5 +32,9 @@ public interface UserAccountService {
     Page<UserAdminResponse> getUserByAdmin(String keyword, int page, int size);
 
     void blockUser(Long userId);
+
+    BigDecimal getBalance(Long id);
+
+    void updateBalance(Long id, BigDecimal balance);
 
 }

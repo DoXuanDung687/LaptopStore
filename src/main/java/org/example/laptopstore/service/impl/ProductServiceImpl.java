@@ -216,7 +216,7 @@ public class ProductServiceImpl implements ProductService {
         ProductOptionDetailUserResponse productOptionDetailUserResponse = productOptionMapper.productOptionDetailUserResponse(productOption);
         productOptionDetailUserResponse.setSalesCount(orderItemsRepository.countProductOptionSold(productOption.getProduct().getId()));
         productOptionDetailUserResponse.setTotalRating(productReviewRepository.countTotal(productOptionId));
-        productOptionDetailUserResponse.setRatingAverage(productReviewRepository.ratingAverageProductOption(productOption.getProduct().getId()));
+        productOptionDetailUserResponse.setRatingAverage(productReviewRepository.ratingAverageProductOption(productOptionId));
         return productOptionDetailUserResponse;
     }
 
