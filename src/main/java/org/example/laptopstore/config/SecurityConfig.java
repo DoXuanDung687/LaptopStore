@@ -45,6 +45,11 @@ public class SecurityConfig {
             "/api/v1/discounts/**",
             "/api/v1/products/**",
             "/api/v1/product-reviews/**",
+            "/api/v1/countries/**",
+            "api/v1/districts/**",
+            "api/v1/wards/**",
+            "api/v1/provinces/**"
+
     };
 
     @Bean

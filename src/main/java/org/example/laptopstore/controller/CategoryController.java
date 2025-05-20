@@ -54,7 +54,7 @@ public class CategoryController {
     @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
     public ApiResponse<Object> createCategory(@Valid @ModelAttribute CategoryCreateRequest categoryRequest) {
         CategoryResponse categoryResponse = categoryService.createCategory(categoryRequest);
-        return ApiResponse.builder().code(HttpStatus.OK.value()).message(Constant.SUCCESS_MESSAGE).data(categoryResponse).build();
+        return ApiResponse.builder().code(HttpStatus.CREATED.value()).message(Constant.SUCCESS_MESSAGE).data(categoryResponse).build();
     }
 
     @PutMapping(value = "/update/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -63,7 +63,7 @@ public class CategoryController {
             @PathVariable Long id,
             @Valid @ModelAttribute CategoryUpdateRequest categoryRequest) {
         CategoryResponse categoryResponse = categoryService.updateCategory(id, categoryRequest);
-        return ApiResponse.builder().code(HttpStatus.CREATED.value()).message(Constant.SUCCESS_MESSAGE).data(categoryResponse).build();
+        return ApiResponse.builder().code(HttpStatus.OK.value()).message(Constant.SUCCESS_MESSAGE).data(categoryResponse).build();
     }
 
     @DeleteMapping("/delete/{id}")
