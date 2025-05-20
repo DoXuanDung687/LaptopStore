@@ -15,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -48,6 +49,16 @@ public class OrderController {
                 .data(orderSerivce.getHistoryOrders(pageable,userId,orderStatus,sort))
                 .build();
     }
+    @PutMapping("/refund/{orderId}")
+    public ApiResponse<Object> refund(@PathVariable Long orderId) {
+        return ApiResponse.builder()
+                .code(HttpStatus.OK.value())
+                .message(Constant.SUCCESS_MESSAGE)
+                .data(orderSerivce.refund(orderId))
+                .build();
+    }
+
+
     @GetMapping("/test")
     public ApiResponse<Object> tt() {
         orderSerivce.restoreOrderToSystem();

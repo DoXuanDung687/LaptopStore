@@ -5,8 +5,6 @@ import lombok.Getter;
 @Getter
 public enum PaymentMethod {
     COD,
+    IN_APP,
     VNPAY;
-
-
-
 }

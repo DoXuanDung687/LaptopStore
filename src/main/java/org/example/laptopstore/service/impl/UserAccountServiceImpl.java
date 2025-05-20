@@ -25,6 +25,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.text.ParseException;
 
 import static org.example.laptopstore.exception.ErrorCode.USER_NOT_FOUND;
@@ -159,6 +160,27 @@ public class UserAccountServiceImpl implements UserAccountService {
             throw new BadRequestException(e.getMessage());
         }
 
+    }
+
+    @Override
+    public BigDecimal getBalance(Long id) {
+        return userRepository.findBalanceByUserId(id);
+    }
+
+    @Override
+    public void updateBalance(Long id, BigDecimal amount) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new AppException(USER_NOT_FOUND));
+
+        BigDecimal oldBalance = user.getBalance();
+
+        if (oldBalance.compareTo(amount) < 0) {
+            throw new IllegalArgumentException("Insufficient balance");
+        }
+
+        user.setBalance(oldBalance.subtract(amount));
+
+        userRepository.save(user);
     }
 
 
