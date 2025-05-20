@@ -19,16 +19,28 @@ public interface ProductOptionRepository extends JpaRepository<ProductOption, Lo
     Optional<ProductOption> findByIdAndIsDeleteFalse(Long id);
 
     @Modifying
-    @Query("UPDATE ProductOption po SET po.isDelete = true WHERE po.product.category.id = :categoryId")
-    void updateDeleteProductOptionByCategoryId(Long categoryId);
+    @Query(value = """
+        UPDATE product_options po
+        JOIN products p ON po.product_id = p.id
+        JOIN categories c ON p.category_id = c.id
+        SET po.is_delete = true
+        WHERE c.id = :categoryId
+        """, nativeQuery = true)
+    void updateDeleteProductOptionByCategoryId(@Param("categoryId") Long categoryId);
 
     @Modifying
     @Query("UPDATE ProductOption po SET po.isDelete = true WHERE po.product.id = :productId")
     void updateDeleteProductOptionByProductId(Long productId);
 
     @Modifying
-    @Query("UPDATE ProductOption po SET po.isDelete = true WHERE po.product.brand.id = :brandId")
-    void updateDeleteProductOptionByBrandId(Long brandId);
+    @Query(value = """
+            UPDATE product_options po
+            JOIN products p ON po.product_id = p.id
+            JOIN brands b ON p.brand_id = b.id
+            SET po.is_delete = 1
+            WHERE b.id = :brandId
+        """, nativeQuery = true)
+    void updateDeleteProductOptionByBrandId(@Param("brandId") Long brandId);
 
     @Query("""
     SELECT po FROM ProductOption po
