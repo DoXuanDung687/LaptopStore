@@ -17,4 +17,6 @@ public interface CartItemService {
      void removeCartItem(Long idCartItem);
      CartItemResponse insertCartItem(CartItemRequest cartItem);
      Integer getTotalQuantity(Long userId);
+
+
 }

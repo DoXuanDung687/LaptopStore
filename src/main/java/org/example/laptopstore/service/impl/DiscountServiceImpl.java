@@ -5,7 +5,9 @@ import org.example.laptopstore.dto.request.discount.DiscountRequest;
 import org.example.laptopstore.dto.response.discount.DiscountResponse;
 import org.example.laptopstore.entity.Discount;
 import org.example.laptopstore.entity.Product;
+import org.example.laptopstore.exception.AppException;
 import org.example.laptopstore.exception.ConflictException;
+import org.example.laptopstore.exception.ErrorCode;
 import org.example.laptopstore.exception.NotFoundException;
 import org.example.laptopstore.mapper.DiscountMapper;
 import org.example.laptopstore.repository.DiscountRepository;
@@ -73,6 +75,12 @@ public class DiscountServiceImpl implements DiscountService {
         discountRepository.save(discount);
     }
 
+    @Override
+    public void miniusDiscount(Long id) {
+        Discount discount = discountRepository.findById(id).orElseThrow(() -> new AppException(ErrorCode.ERROR_CODE_NOT_FOUND));
+        discount.setQuantity(discount.getQuantity() - 1);
+        discountRepository.save(discount);
+    }
 
 
 }

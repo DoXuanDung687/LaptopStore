@@ -19,6 +19,7 @@ public class OrderRequest {
     private String email;
     private Integer wardId;
     private List<OrderProductRequest> orderProductRequestList;
+    private Long discountId;
     private BigDecimal discount;
     private String note;
     private PaymentMethod paymentMethod;

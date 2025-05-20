@@ -88,4 +88,10 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     """)
     Page<Product> adminGetAllProducts(String keyword, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice, String sortBy, String sortDir, Pageable pageable);
 
+
+    @Query("SELECT count(*) from Product p where p.brand.id = :id")
+    Integer getProductCountByBrandId(Long id);
+
+    @Query("SELECT count(*) from Product p where p.category.id = :id")
+    Integer getProductCountByCategories(Long id);
 }

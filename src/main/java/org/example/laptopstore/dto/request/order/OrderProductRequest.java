@@ -5,6 +5,7 @@ import lombok.Data;
 import java.math.BigDecimal;
 @Data
 public class OrderProductRequest {
+    private Long idCartItem;
     private Long productVariantId;
     private Integer quantity;
     private String productCode;

@@ -3,6 +3,9 @@ package org.example.laptopstore.service.impl;
 import lombok.RequiredArgsConstructor;
 import org.example.laptopstore.dto.request.order.OrderProductRequest;
 import org.example.laptopstore.dto.request.order.OrderRequest;
+import org.example.laptopstore.dto.response.PageResponse;
+import org.example.laptopstore.dto.response.order.HistoryOrder;
+import org.example.laptopstore.dto.response.order.OrderItemResponse;
 import org.example.laptopstore.dto.response.order.OrderResponse;
 import org.example.laptopstore.entity.InfoUserReceive;
 import org.example.laptopstore.entity.Order;
@@ -10,17 +13,26 @@ import org.example.laptopstore.entity.OrderItem;
 import org.example.laptopstore.entity.ProductVariant;
 import org.example.laptopstore.repository.OrderItemsRepository;
 import org.example.laptopstore.repository.OrderRepository;
+import org.example.laptopstore.service.CartItemService;
+import org.example.laptopstore.service.DiscountService;
 import org.example.laptopstore.service.InfoUserReceiveService;
 import org.example.laptopstore.service.OrderSerivce;
 import org.example.laptopstore.service.ProductVariantSerivce;
 import org.example.laptopstore.service.UserAccountService;
 import org.example.laptopstore.service.WardService;
 import org.example.laptopstore.util.enums.OrderStatus;
+import org.example.laptopstore.util.enums.PaymentMethod;
 import org.example.laptopstore.util.enums.PaymentStatus;
 import org.modelmapper.ModelMapper;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,6 +46,9 @@ public class OrderServiceImpl implements OrderSerivce {
     private final OrderRepository orderRepository;
     private final OrderItemsRepository orderItemsRepository;
     private final ModelMapper modelMapper;
+    private final DiscountService discountService;
+    private final CartItemService cartItemService;
+    private final EmailService emailService;
     @Override
     public OrderResponse insertOrder(OrderRequest orderRequest) {
         // Khởi tạo và lưu thông tin người nhận hàng
@@ -53,14 +68,19 @@ public class OrderServiceImpl implements OrderSerivce {
         order.setPaymentMethod(orderRequest.getPaymentMethod());
         order.setNote(orderRequest.getNote());
         order.setStatus(OrderStatus.PENDING);
+        if(orderRequest.getDiscountId() != -1){
+            discountService.miniusDiscount(orderRequest.getDiscountId());
+        }
+        order.setDiscount(orderRequest.getDiscount());
         Order savedOrder = orderRepository.save(order);
 
         // Lưu các sản phẩm trong đơn hàng
         List<OrderItem> orderItems = new ArrayList<>();
+        List<Long> orderItemIds = new ArrayList<>();
         for (OrderProductRequest productRequest : orderRequest.getOrderProductRequestList()) {
             OrderItem orderItem = new OrderItem();
+            orderItemIds.add(productRequest.getIdCartItem());
             orderItem.setOrder(savedOrder);
-            orderItem.setDiscount(orderRequest.getDiscount());
             orderItem.setPriceAtOrderTime(productRequest.getPriceAtOrderTime());
             orderItem.setQuantity(productRequest.getQuantity());
             orderItem.setProductCode(productRequest.getProductCode());
@@ -70,6 +90,7 @@ public class OrderServiceImpl implements OrderSerivce {
             orderItem.setProductImage(productRequest.getProductImage());
             orderItems.add(orderItem);
         }
+        cartItemService.removeListCartItem(orderItemIds);
         orderItemsRepository.saveAll(orderItems);
 
         // Trả về phản hồi đã ánh xạ
@@ -90,6 +111,81 @@ public class OrderServiceImpl implements OrderSerivce {
     public Order saved(Order order) {
         return orderRepository.save(order);
     }
+
+    @Override
+    @Scheduled(fixedRate = 15 * 60 * 1000)
+    public void restoreOrderToSystem() {
+        LocalDateTime fifteenMinutesAgo = LocalDateTime.now().minusMinutes(15);
+        List<Order> orders = orderRepository.findOrderStatus(PaymentStatus.UNPAID, PaymentMethod.VNPAY, fifteenMinutesAgo);
+
+        for (Order order : orders) {
+            order.setPaymentStatus(PaymentStatus.FAILED);
+            orderRepository.save(order);
+            List<OrderItem> orderItems = orderItemsRepository.findByOrderId(order.getId());
+            LocalDateTime now = LocalDateTime.now();
+            DateTimeFormatter fullFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
+            String formattedFull = now.format(fullFormatter);
+            emailService.sendPaymentTimeoutNotification(order.getInfoUserReceive().getEmail(),order.getInfoUserReceive().getFullName(),"ORD-" + order.getId(),formattedFull,orderItems);
+            for (OrderItem oi : orderItems) {
+                ProductVariant productVariant = oi.getProductVariant();
+                productVariant.setStock(productVariant.getStock() + oi.getQuantity());
+                productVariantSerivce.save(productVariant);
+            }
+        }
+    }
+
+    @Override
+    public PageResponse<HistoryOrder> getHistoryOrders(Pageable pageable, Long userId,OrderStatus status,String sort) {
+        Page<Order> pageOrder = orderRepository.findOrders(userId,status, pageable,sort);
+        List<HistoryOrder> listHistoryOrders = new ArrayList<>();
+
+        for (Order order : pageOrder.getContent()) {
+            HistoryOrder historyOrder = new HistoryOrder();
+
+            List<OrderItem> list = orderItemsRepository.findByOrderId(order.getId());
+
+            List<OrderItemResponse> itemResponses = list.stream()
+                    .map(item -> {
+                        OrderItemResponse response = new OrderItemResponse();
+
+                        response.setOrderItemId(item.getId());
+                        response.setQuantity(item.getQuantity());
+                        response.setPriceAtOrderTime(item.getPriceAtOrderTime());
+                        response.setProductCode(item.getProductCode());
+                        response.setProductName(item.getProductName());
+                        response.setProductImage(item.getProductImage());
+                        response.setProductColor(item.getProductColor());
+                        if (item.getProductVariant() != null) {
+                            response.setProductVariantId(item.getProductVariant().getId());
+                        } else {
+                            response.setProductVariantId(-1L);
+                            response.setProductName("Không xác định");
+                        }
+
+                        return response;
+                    })
+                    .toList();
+
+
+            historyOrder.setOrderItems(itemResponses);
+            historyOrder.setOrderId(order.getId());
+            historyOrder.setDiscount(order.getDiscount());
+            historyOrder.setNumberPhone(order.getInfoUserReceive().getPhoneNumber());
+            historyOrder.setEmail(order.getInfoUserReceive().getEmail());
+            historyOrder.setOrderStatus(order.getStatus());
+            listHistoryOrders.add(historyOrder);
+        }
+
+        Page<HistoryOrder> pageHistoryOrder = new PageImpl<>(
+                listHistoryOrders,
+                pageable,
+                pageOrder.getTotalElements()
+        );
+
+        return new PageResponse<>(pageHistoryOrder);
+    }
+
+
 
 
 }

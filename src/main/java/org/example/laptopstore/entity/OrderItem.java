@@ -66,9 +66,6 @@ public class OrderItem {
     @Column(name = "product_color")
     private String productColor;
 
-    @NotNull
-    @Column(name = "discount")
-    private BigDecimal discount;
 
     @Column(name = "is_delete")
     private Boolean isDelete;

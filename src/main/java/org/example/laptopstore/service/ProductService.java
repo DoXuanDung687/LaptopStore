@@ -11,7 +11,7 @@ import org.springframework.data.domain.Page;
 import java.math.BigDecimal;
 
 public interface ProductService {
-    Page<ProductOptionListUserResponse> getAllProducts(String keyword, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice, int page, int size, String sortBy, String sortDir);
+    Page<ProductOptionListUserResponse> getAllProducts(String keyword, String categoryId, String brandId, BigDecimal minPrice, BigDecimal maxPrice, int page, int size, String sortBy, String sortDir);
     Page<ProductListResponse> adminGetAllProducts(String keyword, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice, int page, int size, String sortBy, String sortDir);
     ProductResponse createProduct(ProductCreateRequest productRequest);
     ProductResponse updateProduct(Long productId, ProductUpdateRequest productRequest);

@@ -22,7 +22,7 @@ public class ProductOptionDetailUserResponse {
     List<ProductOptionShortResponse> productOptions;
 
     private Long salesCount;
-
+    private Integer totalRating;
     private Double ratingAverage;
 
     private String code;
