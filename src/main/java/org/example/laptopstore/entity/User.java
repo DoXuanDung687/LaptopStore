@@ -1,6 +1,5 @@
 package org.example.laptopstore.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -11,7 +10,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Lob;
-import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
@@ -21,8 +19,8 @@ import lombok.Getter;
 import lombok.Setter;
 import org.example.laptopstore.util.enums.Status;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Getter
 @Setter
@@ -68,6 +66,9 @@ public class User {
     @Column(name = "status", nullable = false)
     private Status status;
 
+    @Column(name = "balance", nullable = false, precision = 12, scale = 2)
+    private BigDecimal balance;
+
     @Column(name = "is_delete")
     private Boolean isDelete;
 
@@ -86,5 +87,8 @@ public class User {
         this.isDelete = false;
         this.isBlocked = false;
         this.status = Status.ACTIVE;
+        if(this.balance == null) {
+            this.balance = BigDecimal.ZERO;
+        }
     }
 }
