@@ -14,4 +14,9 @@ public class ProductVariantServiceImpl implements ProductVariantSerivce {
     public ProductVariant getProductVariant(Long id) {
         return repository.findById(id).orElse(null);
     }
+
+    @Override
+    public ProductVariant save(ProductVariant productVariant) {
+        return repository.save(productVariant);
+    }
 }

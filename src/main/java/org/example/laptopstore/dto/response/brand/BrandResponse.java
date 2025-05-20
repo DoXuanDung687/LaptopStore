@@ -15,6 +15,7 @@ public class BrandResponse {
     private String description;
     private String logoUrl;
     private String countryName;
+    private Integer count;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

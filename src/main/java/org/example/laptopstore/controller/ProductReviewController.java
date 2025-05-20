@@ -24,7 +24,7 @@ import java.text.ParseException;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/product-revies")
+@RequestMapping("/api/v1/product-reviews")
 public class ProductReviewController {
 
     private final ProductReviewService productReviewService;

@@ -16,6 +16,7 @@ import org.example.laptopstore.repository.ProductRepository;
 import org.example.laptopstore.repository.ProductVariantRepository;
 import org.example.laptopstore.service.BrandService;
 import org.example.laptopstore.service.ImageService;
+import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -23,6 +24,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -36,15 +38,19 @@ public class BrandServiceImpl implements BrandService {
     private final ProductRepository productRepository;
     private final ProductOptionRepository productOptionRepository;
     private final ProductVariantRepository productVariantRepository;
-
+    private final ModelMapper modelMapper;
     @Override
     public List<BrandResponse> getAllBrands() {
-        return brandRepository.findAllByIsDeleteFalse()
-                .stream()
-                .map(brandMapper::toResponse)
-                .toList();
+        List<Brand> list = brandRepository.findAllByIsDeleteFalse();
+        List<BrandResponse> responseList = new ArrayList<>();
+        for (Brand brand : list) {
+            BrandResponse brandResponse = new BrandResponse();
+            modelMapper.map(brand, brandResponse);
+            brandResponse.setCount(productRepository.getProductCountByBrandId(brand.getId()));
+            responseList.add(brandResponse);
+        }
+        return responseList;
     }
-
     @Override
     public BrandResponse getBrandDetail(Long id) {
         Brand brand = brandRepository.findByIdAndIsDeleteFalse(id)

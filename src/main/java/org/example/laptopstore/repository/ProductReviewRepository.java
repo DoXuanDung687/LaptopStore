@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -19,5 +20,8 @@ public interface ProductReviewRepository extends JpaRepository<ProductReview, Lo
 
     @Query("SELECT COALESCE(AVG(r.rating), 5) FROM ProductReview r WHERE r.productOption.product.id = :product")
     double ratingAverageProduct(Long product);
+
+    @Query("Select count(*) from ProductReview  pr where  pr.productOption.id = :id")
+    Integer countTotal(@Param("id")Long id);
 
 }

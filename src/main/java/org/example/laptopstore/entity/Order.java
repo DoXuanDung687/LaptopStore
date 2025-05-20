@@ -24,6 +24,7 @@ import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Getter
@@ -69,6 +70,10 @@ public class Order {
     @Column(name = "note", columnDefinition = "TEXT")
     private String note;
 
+    @NotNull
+    @Column(name = "discount")
+    private BigDecimal discount;
+
     @Column(name = "is_delete")
     private Boolean isDelete;
 
@@ -77,6 +82,7 @@ public class Order {
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
 
     @PrePersist
     public void prePersist() {

@@ -3,7 +3,9 @@ package org.example.laptopstore.service.impl;
 import lombok.RequiredArgsConstructor;
 import org.example.laptopstore.dto.request.category.CategoryCreateRequest;
 import org.example.laptopstore.dto.request.category.CategoryUpdateRequest;
+import org.example.laptopstore.dto.response.brand.BrandResponse;
 import org.example.laptopstore.dto.response.category.CategoryResponse;
+import org.example.laptopstore.entity.Brand;
 import org.example.laptopstore.entity.Category;
 import org.example.laptopstore.exception.ConflictException;
 import org.example.laptopstore.exception.NotFoundException;
@@ -21,6 +23,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -36,10 +39,15 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     public List<CategoryResponse> getAllCategories() {
-        return categoryRepository.findAllByIsDeleteFalse()
-                .stream()
-                .map(category -> modelMapper.map(category, CategoryResponse.class))
-                .toList();
+        List<Category> list = categoryRepository.findAllByIsDeleteFalse();
+        List<CategoryResponse> responseList = new ArrayList<>();
+        for (Category category : list) {
+            CategoryResponse categoryResponse = new CategoryResponse();
+            modelMapper.map(category, categoryResponse);
+            categoryResponse.setCount(productRepository.getProductCountByCategories(category.getId()));
+            responseList.add(categoryResponse);
+        }
+        return responseList;
     }
 
     @Override

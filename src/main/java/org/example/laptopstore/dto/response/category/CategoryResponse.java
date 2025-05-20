@@ -13,6 +13,7 @@ public class CategoryResponse {
     private Long id;
     private String name;
     private String imageUrl;
+    private Integer count;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 

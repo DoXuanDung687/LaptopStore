@@ -37,15 +37,15 @@ public class ProductController {
 
     @GetMapping("/page")
     public ApiResponse<Object> getAllProducts(@RequestParam(defaultValue = "") String keyword,
-                                              @RequestParam(required = false) Long categoryId,
-                                              @RequestParam(required = false) Long brandId,
+                                              @RequestParam(required = false) String categoryId,
+                                              @RequestParam(required = false) String brandId,
                                               @RequestParam(required = false) BigDecimal minPrice,
                                               @RequestParam(required = false) BigDecimal maxPrice,
                                               @RequestParam(defaultValue = "1") int page,
                                               @RequestParam(defaultValue = "10") int size,
                                               @RequestParam(defaultValue = "createdAt") String sortBy,
                                               @RequestParam(defaultValue = "asc") String sortDir) {
-        Page<ProductOptionListUserResponse> productListResponse = productService.getAllProducts(keyword, categoryId, brandId, minPrice, maxPrice, page-1, size, sortBy, sortDir);
+        Page<ProductOptionListUserResponse> productListResponse = productService.getAllProducts(keyword, categoryId, brandId, minPrice, maxPrice, page - 1, size, sortBy, sortDir);
         return ApiResponse.builder()
                 .code(HttpStatus.OK.value())
                 .message(Constant.SUCCESS_MESSAGE)

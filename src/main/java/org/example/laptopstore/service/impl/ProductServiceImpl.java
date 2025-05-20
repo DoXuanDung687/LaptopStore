@@ -36,7 +36,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -56,12 +58,21 @@ public class ProductServiceImpl implements ProductService {
     private final ProductReviewRepository productReviewRepository;
 
     @Override
-    public Page<ProductOptionListUserResponse> getAllProducts(String keyword, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice, int page, int size, String sortBy, String sortDir) {
+    public Page<ProductOptionListUserResponse> getAllProducts(String keyword, String categoryId, String brandId, BigDecimal minPrice, BigDecimal maxPrice, int page, int size, String sortBy, String sortDir) {
         Pageable pageable = PageRequest.of(page, size);
-        Page<ProductOption> productOptions = productOptionRepository.getAllProductOptions(keyword, categoryId, brandId, minPrice, maxPrice, sortBy, sortDir, pageable);
+        List<Long> categoryIds = convertStringToList(categoryId);
+        List<Long> brandIds = convertStringToList(brandId);
+        Page<ProductOption> productOptions = productOptionRepository.getAllProductOptions(keyword, categoryIds, brandIds, minPrice, maxPrice, sortBy, sortDir, pageable);
         return productOptions.map(productOption -> productMapper.toProductListUserResponse(productOption, productReviewRepository.ratingAverageProductOption(productOption.getId()), orderItemsRepository.countProductOptionSold(productOption.getId())));
     }
-
+    private List<Long> convertStringToList(String input) {
+        if (input == null || input.isEmpty()) {
+            return null;
+        }
+        return Arrays.stream(input.split(","))
+                .map(Long::parseLong)
+                .toList();
+    }
     @Override
     public Page<ProductListResponse> adminGetAllProducts(String keyword, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice, int page, int size, String sortBy, String sortDir) {
         Pageable pageable = PageRequest.of(page, size);
@@ -204,6 +215,7 @@ public class ProductServiceImpl implements ProductService {
         }
         ProductOptionDetailUserResponse productOptionDetailUserResponse = productOptionMapper.productOptionDetailUserResponse(productOption);
         productOptionDetailUserResponse.setSalesCount(orderItemsRepository.countProductOptionSold(productOption.getProduct().getId()));
+        productOptionDetailUserResponse.setTotalRating(productReviewRepository.countTotal(productOptionId));
         productOptionDetailUserResponse.setRatingAverage(productReviewRepository.ratingAverageProductOption(productOption.getProduct().getId()));
         return productOptionDetailUserResponse;
     }
