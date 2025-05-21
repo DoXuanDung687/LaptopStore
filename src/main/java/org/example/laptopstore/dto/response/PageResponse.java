@@ -15,6 +15,9 @@ public class PageResponse <T>{
     private int pageSize;          // Kích thước mỗi trang
     private int currentPage;       // Trang hiện tại
 
+    public PageResponse() {
+    }
+
     public PageResponse(Page<T> page) {
         this.content = page.getContent();
         this.totalPages = page.getTotalPages();
