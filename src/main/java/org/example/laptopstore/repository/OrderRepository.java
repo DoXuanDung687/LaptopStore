@@ -30,4 +30,23 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             Pageable pageable,
             @Param("sort") String sort
     );
+
+
+    @Query("""
+    SELECT o FROM Order o
+    WHERE o.isDelete <> true
+    AND (:orderStatus IS NULL OR o.status = :orderStatus)
+    AND (:paymentStatus IS NULL OR o.paymentStatus = :paymentStatus)
+    AND (:paymentMethod IS NULL OR o.paymentMethod = :paymentMethod)
+    AND (:startDate IS NULL OR o.createdAt >= :startDate)
+    AND (:endDate IS NULL OR o.createdAt <= :endDate)
+""")
+    Page<Order> getAllOrders(
+            @Param("startDate") LocalDateTime startDate,
+            @Param("endDate") LocalDateTime endDate,
+            @Param("orderStatus") OrderStatus orderStatus,
+            @Param("paymentStatus") PaymentStatus paymentStatus,
+            @Param("paymentMethod") PaymentMethod paymentMethod,
+            Pageable pageable
+    );
 }

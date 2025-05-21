@@ -3,14 +3,18 @@ package org.example.laptopstore.service.impl;
 import lombok.RequiredArgsConstructor;
 import org.example.laptopstore.dto.request.order.OrderProductRequest;
 import org.example.laptopstore.dto.request.order.OrderRequest;
+import org.example.laptopstore.dto.request.order.OrderStatusRequest;
 import org.example.laptopstore.dto.response.PageResponse;
 import org.example.laptopstore.dto.response.order.HistoryOrder;
+import org.example.laptopstore.dto.response.order.OrderAdminResponse;
 import org.example.laptopstore.dto.response.order.OrderItemResponse;
 import org.example.laptopstore.dto.response.order.OrderResponse;
 import org.example.laptopstore.entity.InfoUserReceive;
 import org.example.laptopstore.entity.Order;
 import org.example.laptopstore.entity.OrderItem;
 import org.example.laptopstore.entity.ProductVariant;
+import org.example.laptopstore.exception.NotFoundException;
+import org.example.laptopstore.mapper.OrderMapper;
 import org.example.laptopstore.repository.OrderItemsRepository;
 import org.example.laptopstore.repository.OrderRepository;
 import org.example.laptopstore.service.CartItemService;
@@ -29,9 +33,12 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -49,6 +56,8 @@ public class OrderServiceImpl implements OrderSerivce {
     private final DiscountService discountService;
     private final CartItemService cartItemService;
     private final EmailService emailService;
+    private final OrderMapper orderMapper;
+
     @Override
     public OrderResponse insertOrder(OrderRequest orderRequest) {
         // Khởi tạo và lưu thông tin người nhận hàng
@@ -203,6 +212,21 @@ public class OrderServiceImpl implements OrderSerivce {
         order.setStatus(OrderStatus.CANCELLED);
         orderRepository.save(order);
         return new OrderResponse(order.getId());
+    }
+
+    @Override
+    public Page<OrderAdminResponse> getAllOrder(LocalDate startDate, LocalDate endDate, PaymentMethod paymentMethod, PaymentStatus paymentStatus, OrderStatus orderStatus, Pageable pageable) {
+        Page<Order> orders = orderRepository.getAllOrders(startDate != null ? startDate.atStartOfDay() : null, endDate != null ? endDate.atTime(LocalTime.MAX) : null,orderStatus,paymentStatus,paymentMethod,pageable);
+        return orders.map(orderMapper::toOrderAdminResponse);
+    }
+
+    @Override
+    @Transactional
+    public OrderResponse updateStatus(Long orderId, OrderStatusRequest orderStatusRequest) {
+        Order order = orderRepository.findById(orderId).orElseThrow(()-> new NotFoundException("Order not found"));
+        order.setStatus(orderStatusRequest.getStatus());
+        Order savedOrder = orderRepository.save(order);
+        return new OrderResponse(savedOrder.getId());
     }
 
 

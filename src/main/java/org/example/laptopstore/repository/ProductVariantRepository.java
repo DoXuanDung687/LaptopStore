@@ -12,8 +12,14 @@ import org.springframework.stereotype.Repository;
 public interface ProductVariantRepository extends JpaRepository<ProductVariant, Long> {
 
     @Modifying
-    @Query("UPDATE ProductVariant pv SET pv.isDelete = true WHERE pv.option.product.id = :productId")
-    void updateDeleteProductVariantByProductId(Long productId);
+    @Query(value = """
+        UPDATE product_variants pv
+        JOIN product_options po ON pv.option_id = po.id
+        JOIN products p ON po.product_id = p.id
+        SET pv.is_delete = true
+        WHERE p.id = :productId
+    """, nativeQuery = true)
+    void updateDeleteProductVariantByProductId(@Param("productId") Long productId);
 
     @Modifying
     @Query(value = """

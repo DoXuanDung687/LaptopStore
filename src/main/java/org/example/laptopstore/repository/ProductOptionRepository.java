@@ -29,8 +29,8 @@ public interface ProductOptionRepository extends JpaRepository<ProductOption, Lo
     void updateDeleteProductOptionByCategoryId(@Param("categoryId") Long categoryId);
 
     @Modifying
-    @Query("UPDATE ProductOption po SET po.isDelete = true WHERE po.product.id = :productId")
-    void updateDeleteProductOptionByProductId(Long productId);
+    @Query(value = "UPDATE product_options po SET po.is_delete = true WHERE po.product_id = :productId", nativeQuery = true)
+    void updateDeleteProductOptionByProductId(@Param("productId") Long productId);
 
     @Modifying
     @Query(value = """
