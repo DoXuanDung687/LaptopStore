@@ -20,4 +20,6 @@ public class ProductVariantResponse {
     private Integer stock;
 
     private String imageUrl;
+
+    private Long salesCount;
 }

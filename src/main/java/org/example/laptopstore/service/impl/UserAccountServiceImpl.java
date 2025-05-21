@@ -20,7 +20,9 @@ import org.example.laptopstore.service.UserAccountService;
 import org.example.laptopstore.util.enums.Status;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -143,8 +145,8 @@ public class UserAccountServiceImpl implements UserAccountService {
     }
 
     @Override
-    public Page<UserAdminResponse> getUserByAdmin(String keyword, int page, int size) {
-        Pageable pageable = Pageable.ofSize(size).withPage(page - 1);
+    public Page<UserAdminResponse> getUserByAdmin(String keyword, int page, int size, String sortBy, String sortDir) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(sortDir), sortBy));
         Page<User> users = userRepository.findAllByKeyword(keyword, pageable);
         return users.map(user -> modelMapper.map(user, UserAdminResponse.class));
     }

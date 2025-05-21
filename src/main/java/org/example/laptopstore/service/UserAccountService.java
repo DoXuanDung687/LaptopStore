@@ -29,7 +29,7 @@ public interface UserAccountService {
 
     LoginResponse getUserById(String username);
 
-    Page<UserAdminResponse> getUserByAdmin(String keyword, int page, int size);
+    Page<UserAdminResponse> getUserByAdmin(String keyword, int page, int size, String sortBy, String sortDir);
 
     void blockUser(Long userId);
 

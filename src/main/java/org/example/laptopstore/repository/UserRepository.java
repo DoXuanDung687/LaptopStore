@@ -15,10 +15,11 @@ public interface UserRepository extends JpaRepository<User, Long> {
     User findByUsername(String username);
     User findByEmail(String email);
     @Query("SELECT u FROM User u WHERE " +
+            "u.isDelete = false AND " +
             "(LOWER(u.username) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
             "LOWER(u.email) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
             "LOWER(u.fullName) LIKE LOWER(CONCAT('%', :keyword, '%')))" +
-            "AND u.role.name <> 'ADMIN' ORDER BY u.createdAt DESC"
+            "AND u.role.name <> 'ADMIN'"
     )
     Page<User> findAllByKeyword(String keyword, Pageable pageable);
 

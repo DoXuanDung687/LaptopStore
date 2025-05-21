@@ -20,8 +20,6 @@ public class ProductListResponse {
 
     private String description;
 
-    private ProductOptionListResponse productOption;
-
     private CategoryResponse category;
 
     private BrandResponse brand;
@@ -31,6 +29,8 @@ public class ProductListResponse {
     private Double ratingAverage;
 
     List<ImageThumbnailResponse> images;
+
+    private Long stock;
 
     private LocalDateTime createdAt;
 

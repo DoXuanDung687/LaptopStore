@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
@@ -15,6 +16,14 @@ import java.util.Optional;
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
     Optional<Product> findByIdAndIsDeleteFalse(Long id);
+
+    @Query("""
+        SELECT SUM(v.stock)
+        FROM ProductVariant v
+        JOIN v.option o
+        WHERE o.product.id = :productId AND v.isDelete = false AND o.isDelete = false
+    """)
+    Integer sumStockByProductId(@Param("productId") Long productId);
 
     @Modifying
     @Query("UPDATE Product p SET p.isDelete = true WHERE p.brand.id = :brandId")
@@ -58,14 +67,10 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
                 )
             END DESC,
             CASE
-                WHEN :sortBy = 'price' AND :sortDir = 'asc' THEN (
-                    SELECT MIN(po2.price) FROM ProductOption po2 WHERE po2.product = p
-                )
+                WHEN :sortBy = 'name' AND :sortDir = 'asc' THEN p.name
             END ASC,
             CASE
-                WHEN :sortBy = 'price' AND :sortDir = 'desc' THEN (
-                    SELECT MIN(po3.price) FROM ProductOption po3 WHERE po3.product = p
-                )
+                WHEN :sortBy = 'name' AND :sortDir = 'desc' THEN p.name
             END DESC,
             CASE
                 WHEN :sortBy = 'createdAt' AND :sortDir = 'asc' THEN p.createdAt

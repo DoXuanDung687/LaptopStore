@@ -78,7 +78,7 @@ public class OrderServiceImpl implements OrderSerivce {
         order.setPaymentMethod(orderRequest.getPaymentMethod());
         order.setNote(orderRequest.getNote());
         order.setStatus(OrderStatus.PENDING);
-        if(orderRequest.getDiscountId() != -1){
+        if(orderRequest.getDiscountId()!=null && orderRequest.getDiscountId() != -1){
             discountService.miniusDiscount(orderRequest.getDiscountId());
         }
         order.setDiscount(orderRequest.getDiscount());

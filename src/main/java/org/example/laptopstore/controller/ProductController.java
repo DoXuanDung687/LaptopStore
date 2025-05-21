@@ -62,7 +62,7 @@ public class ProductController {
                                               @RequestParam(defaultValue = "1") int page,
                                               @RequestParam(defaultValue = "10") int size,
                                               @RequestParam(defaultValue = "createdAt") String sortBy,
-                                              @RequestParam(defaultValue = "asc") String sortDir) {
+                                              @RequestParam(defaultValue = "desc") String sortDir) {
         Page<ProductListResponse> productListResponse = productService.adminGetAllProducts(keyword, categoryId, brandId, minPrice, maxPrice, page-1, size, sortBy, sortDir);
         return ApiResponse.builder()
                 .code(HttpStatus.OK.value())
