@@ -1,16 +1,19 @@
 package org.example.laptopstore.controller;
 
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.laptopstore.dto.request.order.OrderRequest;
+import org.example.laptopstore.dto.request.order.OrderStatusRequest;
 import org.example.laptopstore.dto.response.ApiResponse;
+import org.example.laptopstore.dto.response.PageResponse;
 import org.example.laptopstore.dto.response.order.OrderResponse;
-import org.example.laptopstore.dto.response.product.user.ProductOptionDetailUserResponse;
 import org.example.laptopstore.service.OrderSerivce;
 import org.example.laptopstore.util.Constant;
 import org.example.laptopstore.util.enums.OrderStatus;
+import org.example.laptopstore.util.enums.PaymentMethod;
+import org.example.laptopstore.util.enums.PaymentStatus;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDate;
 
 import static org.example.laptopstore.util.Constant.PASSWORD_CHANGE_SUCESSFUL;
 import static org.example.laptopstore.util.Constant.SUCCESS;
@@ -65,6 +69,35 @@ public class OrderController {
         return ApiResponse.builder()
                 .message(PASSWORD_CHANGE_SUCESSFUL)
                 .code(SUCCESS)
+                .build();
+    }
+
+    @GetMapping("/page")
+    public ApiResponse<Object> adminGetAll(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "createdAt") String sortBy,
+            @RequestParam(defaultValue = "desc") String sortDir,
+            @RequestParam(required = false) OrderStatus orderStatus,
+            @RequestParam(required = false) PaymentMethod paymentMethod,
+            @RequestParam(required = false) PaymentStatus paymentStatus,
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate
+    ) {
+        Pageable pageable = PageRequest.of(page -1, size, Sort.by(Sort.Direction.fromString(sortDir), sortBy));
+        return ApiResponse.builder()
+                .code(HttpStatus.OK.value())
+                .message(SUCCESS_MESSAGE)
+                .data(new PageResponse<>(orderSerivce.getAllOrder(startDate, endDate, paymentMethod, paymentStatus, orderStatus, pageable)))
+                .build();
+    }
+
+    @PutMapping("/update/status/{orderId}")
+    public ApiResponse<Object> updateStatus(@PathVariable Long orderId, @RequestBody OrderStatusRequest status) {
+        return ApiResponse.builder()
+                .code(HttpStatus.OK.value())
+                .message(SUCCESS_MESSAGE)
+                .data(orderSerivce.updateStatus(orderId, status))
                 .build();
     }
 
