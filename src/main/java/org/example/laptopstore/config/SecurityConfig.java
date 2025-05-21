@@ -46,6 +46,7 @@ public class SecurityConfig {
             "/api/v1/products/**",
             "/api/v1/product-reviews/**",
             "/api/v1/countries/**",
+            "/ws/**", // websocket
             "api/v1/districts/**",
             "api/v1/wards/**",
             "api/v1/provinces/**"
@@ -61,6 +62,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, AUTH_WHITELIST).permitAll()
                         .requestMatchers(HttpMethod.GET, AUTH_WHITELIST).permitAll()
+                        .requestMatchers("/ws").permitAll()
                         .requestMatchers(AUTH_WHITELIST).permitAll()
                         .anyRequest().authenticated()
                 )
