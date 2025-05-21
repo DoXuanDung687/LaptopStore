@@ -27,9 +27,11 @@ public class UserController {
     @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
     public ApiResponse<Object> adminGetAllUsers(@RequestParam(required = false, defaultValue = "") String keyword,
                                                 @RequestParam(defaultValue = "1") int page,
-                                                @RequestParam(defaultValue = "10") int size
+                                                @RequestParam(defaultValue = "10") int size,
+                                                @RequestParam(defaultValue = "createdAt") String sortBy,
+                                                @RequestParam(defaultValue = "desc") String sortDir
                                                 ) {
-        Page<UserAdminResponse> userPage = userAccountService.getUserByAdmin(keyword, page, size);
+        Page<UserAdminResponse> userPage = userAccountService.getUserByAdmin(keyword, page-1, size, sortBy, sortDir);
         return ApiResponse.builder()
                 .code(HttpStatus.OK.value())
                 .message(Constant.SUCCESS_MESSAGE)

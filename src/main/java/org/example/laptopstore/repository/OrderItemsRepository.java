@@ -19,6 +19,9 @@ public interface OrderItemsRepository extends JpaRepository<OrderItem, Long> {
     @Query("SELECT COALESCE(SUM(oi.quantity), 0)  FROM OrderItem oi WHERE oi.productVariant.option.product.id = :productId")
     long countProductSold(Long productId);
 
+    @Query("SELECT COALESCE(SUM(oi.quantity), 0) FROM OrderItem oi WHERE oi.productVariant.id = :productVariantId")
+    long countProductVariantSold(Long productVariantId);
+
     @Query("SELECT  oi from OrderItem oi where oi.order.id = :orderId ")
     List<OrderItem> findByOrderId(@Param("orderId") Long orderId);
 

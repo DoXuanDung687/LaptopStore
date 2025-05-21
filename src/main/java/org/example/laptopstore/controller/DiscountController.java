@@ -41,7 +41,7 @@ public class DiscountController {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "createdAt") String sortBy,
-            @RequestParam(defaultValue = "asc") String sortDir) {
+            @RequestParam(defaultValue = "desc") String sortDir) {
         Page<DiscountResponse> discountResponses =  discountService.getAllDiscountsPagination(keyword, discountType, isActive, startDate, endDate,page - 1, size, sortBy, sortDir);
         return ApiResponse.builder().code(HttpStatus.OK.value()).message(Constant.SUCCESS_MESSAGE).data(new PageResponse<>(discountResponses)).build();
     }

@@ -51,7 +51,14 @@ public class ProductMapper {
                     productOptionResponse.setRatingAverage(productOptionAverageRating);
                 }
                 if(productOptionResponse.getProductVariants() != null && !productOptionResponse.getProductVariants().isEmpty()){
-                    List<ProductVariantResponse> productVariantResponses = option.getProductVariants().stream().filter(variant -> !variant.getIsDelete()).map(variant -> modelMapper.map(variant, ProductVariantResponse.class)).toList();
+                    List<ProductVariantResponse> productVariantResponses = option.getProductVariants().stream().filter(variant -> !variant.getIsDelete()).map(variant -> {
+                        ProductVariantResponse productVariantResponse = modelMapper.map(variant, ProductVariantResponse.class);
+                        if(isDetail){
+                            long productVariantSalesCount = orderItemsRepository.countProductVariantSold(variant.getId());
+                            productVariantResponse.setSalesCount(productVariantSalesCount);
+                        }
+                        return productVariantResponse;
+                    }).toList();
                     productOptionResponse.setProductVariants(productVariantResponses);
                 }
                 return productOptionResponse;
@@ -91,18 +98,15 @@ public class ProductMapper {
         return productOptionListUserResponse;
     }
 
-    public ProductListResponse toProductListAdminResponse(Product product, double averageRating, long salesCount) {
+    public ProductListResponse toProductListAdminResponse(Product product, double averageRating, long salesCount, long stock) {
         if (product == null) {
             return null;
         }
         ProductListResponse productListResponse = modelMapper.map(product, ProductListResponse.class);
         productListResponse.setBrand(brandMapper.toResponse(product.getBrand()));
-        product.getProductOptions()
-                .stream()
-                .filter(productOption -> !productOption.getIsDelete())
-                .min(Comparator.comparing(ProductOption::getPrice)).ifPresent(minPriceOption -> productListResponse.setProductOption(modelMapper.map(minPriceOption, ProductOptionListResponse.class)));
         productListResponse.setSalesCount(salesCount);
         productListResponse.setRatingAverage(averageRating);
+        productListResponse.setStock(stock);
         productListResponse.setCategory(modelMapper.map(product.getCategory(), CategoryResponse.class));
         List<ImageThumbnailResponse> imageThumbnailResponses = product.getImages().stream().map(image -> modelMapper.map(image, ImageThumbnailResponse.class)).toList();
         productListResponse.setImages(imageThumbnailResponses);

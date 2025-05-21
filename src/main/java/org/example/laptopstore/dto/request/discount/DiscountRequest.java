@@ -13,9 +13,6 @@ public class DiscountRequest {
     @NotNull(message = "Product ID is required")
     private String code;
 
-    @NotNull(message = "Title is required")
-    private String title;
-
     private String description;
 
     @NotNull(message = "Discount type is required")

@@ -77,7 +77,7 @@ public class ProductServiceImpl implements ProductService {
     public Page<ProductListResponse> adminGetAllProducts(String keyword, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice, int page, int size, String sortBy, String sortDir) {
         Pageable pageable = PageRequest.of(page, size);
         Page<Product> products = productRepository.adminGetAllProducts(keyword, categoryId, brandId, minPrice, maxPrice, sortBy, sortDir, pageable);
-        return products.map(product -> productMapper.toProductListAdminResponse(product, productReviewRepository.ratingAverageProduct(product.getId()), orderItemsRepository.countProductSold(product.getId())));
+        return products.map(product -> productMapper.toProductListAdminResponse(product, productReviewRepository.ratingAverageProduct(product.getId()), orderItemsRepository.countProductSold(product.getId()), productRepository.sumStockByProductId(product.getId())));
     }
 
     @Override
