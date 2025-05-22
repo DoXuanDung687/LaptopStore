@@ -18,7 +18,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     Optional<Product> findByIdAndIsDeleteFalse(Long id);
 
     @Query("""
-        SELECT SUM(v.stock)
+        SELECT COALESCE(SUM(v.stock), 0)
         FROM ProductVariant v
         JOIN v.option o
         WHERE o.product.id = :productId AND v.isDelete = false AND o.isDelete = false

@@ -38,7 +38,6 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -136,11 +135,16 @@ public class ProductServiceImpl implements ProductService {
         if(productRequest.getImageDeleteIds() != null && !productRequest.getImageDeleteIds().isEmpty()){
             List<ImageThumbnail> imageThumbnails = imageThumbnailRepository.findAllById(productRequest.getImageDeleteIds());
             imageThumbnails.forEach(imageThumbnail -> {
-                boolean result = imageService.deleteImage(imageThumbnail.getUrl());
-                if(!result){
-                    throw new NotFoundException("Image not found");
-                }
+                imageService.deleteImage(imageThumbnail.getUrl());
                 imageThumbnailRepository.delete(imageThumbnail);
+            });
+        }
+        if(productRequest.getDeletedOptionIds() != null && !productRequest.getDeletedOptionIds().isEmpty()){
+            List<ProductOption> productOptions = productOptionRepository.findAllById(productRequest.getDeletedOptionIds());
+            productOptions.forEach(productOption -> {
+                productOption.setIsDelete(true);
+                productOptionRepository.save(productOption);
+                productVariantRepository.updateDeleteProductVariantByProductOptionId(productOption.getId());
             });
         }
         if(productRequest.getOptions() != null && !productRequest.getOptions().isEmpty()){
@@ -149,9 +153,6 @@ public class ProductServiceImpl implements ProductService {
                 ProductOption productOption;
                 if(optionRequest.getId() != null){
                     productOption = productOptionRepository.findById(optionRequest.getId()).orElseThrow(() -> new NotFoundException("Product option not found"));
-                    if(productRequest.getDeletedOptionIds() != null && !productRequest.getDeletedOptionIds().isEmpty() && productRequest.getDeletedOptionIds().contains(optionRequest.getId()) ){
-                        productOption.setIsDelete(true);
-                    }
                 }else{
                     productOption = new ProductOption();
                     productOption.setProduct(product);
@@ -162,23 +163,24 @@ public class ProductServiceImpl implements ProductService {
                     ProductVariant productVariant;
                     if(variantRequest.getId() != null){
                         productVariant = productVariantRepository.findById(variantRequest.getId()).orElseThrow(() -> new NotFoundException("Product variant not found"));
-                        if((optionRequest.getDeletedVariantIds()!=null && !optionRequest.getDeletedVariantIds().isEmpty() && optionRequest.getDeletedVariantIds().contains(variantRequest.getId()))){
-                            productVariant.setIsDelete(true);
-                        }
                     }else {
                         productVariant = new ProductVariant();
                         productVariant.setOption(productOption);
                     }
                     modelMapper.map(variantRequest, productVariant);
-                    if(productOption.getIsDelete() != null && productOption.getIsDelete()){
-                       productVariant.setIsDelete(true);
-                    }
                     if(variantRequest.getImage() != null){
                         String url = imageService.uploadImage(variantRequest.getImage());
                         productVariant.setImageUrl(url);
                     }
                     productVariants.add(productVariant);
                 });
+                if(optionRequest.getDeletedVariantIds() != null && !optionRequest.getDeletedVariantIds().isEmpty()){
+                    List<ProductVariant> productVariantsDelete = productVariantRepository.findAllById(optionRequest.getDeletedVariantIds());
+                    productVariantsDelete.forEach(productVariant -> {
+                        productVariant.setIsDelete(true);
+                        productVariantRepository.save(productVariant);
+                    });
+                }
                 productOption.setProductVariants(productVariants);
                 productOptions.add(productOption);
             });
