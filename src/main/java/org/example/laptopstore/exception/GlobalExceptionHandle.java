@@ -35,7 +35,10 @@ public class GlobalExceptionHandle {
     public ResponseEntity<ApiException> handleIOException(NotFoundException ex) {
         return ResponseEntity.ok(ApiException.builder().code(HttpStatus.NOT_FOUND.value()).message(ex.getMessage()).build());
     }
-
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiException> handleException(Exception ex) {
+        return ResponseEntity.ok(ApiException.builder().code(HttpStatus.INTERNAL_SERVER_ERROR.value()).message(ex.getMessage()).build());
+    }
     @ExceptionHandler(IOException.class)
     public ResponseEntity<ApiException> handleIOException(IOException ex) {
         return ResponseEntity.ok(ApiException.builder().code(HttpStatus.INTERNAL_SERVER_ERROR.value()).message(ex.getMessage()).build());

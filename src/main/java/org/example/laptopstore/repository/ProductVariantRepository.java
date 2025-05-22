@@ -42,4 +42,13 @@ public interface ProductVariantRepository extends JpaRepository<ProductVariant, 
         WHERE b.id = :brandId
     """, nativeQuery = true)
     void updateDeleteProductVariantByBrandId(@Param("brandId") Long brandId);
+
+    @Modifying
+    @Query(value = """
+        UPDATE product_variants pv
+        JOIN product_options po ON pv.option_id = po.id
+        SET pv.is_delete = true
+        WHERE po.id = :productOptionId
+    """, nativeQuery = true)
+    void updateDeleteProductVariantByProductOptionId(Long productOptionId);
 }
