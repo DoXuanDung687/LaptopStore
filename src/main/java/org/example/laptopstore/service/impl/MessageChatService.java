@@ -9,9 +9,14 @@ import org.example.laptopstore.repository.MessageChatRepository;
 import org.example.laptopstore.repository.UserRepository;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 
 @Service
@@ -37,6 +42,9 @@ public class MessageChatService {
     public PageResponse<MessagesDTO> getMessageUser(int page, int size, Long receiverId,Long senderId) {
         Pageable pageable = PageRequest.of(page , size);
         Page<MessagesDTO> userMessages = messageChatRepository.getMessagesById(senderId,receiverId,pageable);
-        return new PageResponse<>(userMessages);
+        List<MessagesDTO> modifiableMessages = new ArrayList<>(userMessages.getContent());
+        Collections.reverse(modifiableMessages);
+        Page<MessagesDTO> reversedPage = new PageImpl<>(modifiableMessages, pageable, userMessages.getTotalElements());
+        return new PageResponse<>(reversedPage);
     }
 }
