@@ -41,5 +41,12 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Page<UserMessage> getAllUser(Pageable pageable);
 
 
+    @Query("""
+    SELECT COUNT(u) 
+    FROM User u 
+    WHERE YEAR(u.createdAt) = :year 
+    AND MONTH(u.createdAt) = :month
+""")
+    Integer getTotalUserByMonthAndYear(@Param("month") Integer month, @Param("year") Integer year);
 
 }

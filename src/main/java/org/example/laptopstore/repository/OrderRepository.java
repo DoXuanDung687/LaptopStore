@@ -1,5 +1,7 @@
 package org.example.laptopstore.repository;
 
+import org.example.laptopstore.dto.response.order.RevenueMonth;
+import org.example.laptopstore.dto.response.order.RevenueYear;
 import org.example.laptopstore.entity.Order;
 import org.example.laptopstore.util.enums.OrderStatus;
 import org.example.laptopstore.util.enums.PaymentMethod;
@@ -49,4 +51,29 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             @Param("paymentMethod") PaymentMethod paymentMethod,
             Pageable pageable
     );
+
+
+    @Query("SELECT new org.example.laptopstore.dto.response.order.RevenueYear(" +
+            "YEAR(oi.order.createdAt), " +
+            "SUM(oi.priceAtOrderTime * oi.quantity - oi.order.discount)) " +
+            "FROM OrderItem oi " +
+            "WHERE oi.order.paymentStatus = 'PAID' AND oi.isDelete <> true " +
+            "GROUP BY YEAR(oi.order.createdAt) " +
+            "ORDER BY YEAR(oi.order.createdAt) ASC")
+    List<RevenueYear> getRevenueByYear();
+
+    @Query("SELECT new org.example.laptopstore.dto.response.order.RevenueMonth(" +
+            "MONTH(oi.order.createdAt), " +
+            "SUM(oi.priceAtOrderTime * oi.quantity), " +
+            "COUNT(oi)) " +
+            "FROM OrderItem oi " +
+            "WHERE oi.order.paymentStatus = 'PAID' " +
+            "AND oi.order.isDelete <> true " +
+            "AND YEAR(oi.order.createdAt) = :year " +
+            "GROUP BY MONTH(oi.order.createdAt) " +
+            "ORDER BY MONTH(oi.order.createdAt)")
+    List<RevenueMonth> getRevenueByMonth(@Param("year") Integer year);
+
+
+
 }

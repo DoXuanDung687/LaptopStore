@@ -6,6 +6,8 @@ import org.example.laptopstore.dto.response.PageResponse;
 import org.example.laptopstore.dto.response.order.HistoryOrder;
 import org.example.laptopstore.dto.response.order.OrderAdminResponse;
 import org.example.laptopstore.dto.response.order.OrderResponse;
+import org.example.laptopstore.dto.response.order.RevenueMonth;
+import org.example.laptopstore.dto.response.order.RevenueYear;
 import org.example.laptopstore.entity.Order;
 
 import org.example.laptopstore.util.enums.OrderStatus;
@@ -16,6 +18,7 @@ import org.springframework.data.domain.Pageable;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 public interface OrderSerivce {
     OrderResponse insertOrder(OrderRequest orderRequest);
@@ -30,4 +33,6 @@ public interface OrderSerivce {
     OrderResponse refund(Long orderId);
     Page<OrderAdminResponse> getAllOrder(LocalDate startDate, LocalDate endDate,PaymentMethod paymentMethod, PaymentStatus paymentStatus, OrderStatus orderStatus, Pageable pageable);
     OrderResponse updateStatus(Long orderId, OrderStatusRequest orderStatusRequest);
+    List<RevenueYear> revenueInYear();
+    List<RevenueMonth> revenueMonth(Integer year);
 }

@@ -185,5 +185,10 @@ public class UserAccountServiceImpl implements UserAccountService {
         userRepository.save(user);
     }
 
+    @Override
+    public Integer totalCustomerByMonthAndYear(Integer month, Integer year) {
+        return userRepository.getTotalUserByMonthAndYear(month,year);
+    }
+
 
 }
