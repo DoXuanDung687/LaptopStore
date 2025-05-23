@@ -37,4 +37,6 @@ public interface UserAccountService {
 
     void updateBalance(Long id, BigDecimal balance);
 
+    Integer totalCustomerByMonthAndYear(Integer month, Integer year);
+
 }

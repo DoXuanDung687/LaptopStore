@@ -9,6 +9,8 @@ import org.example.laptopstore.dto.response.order.HistoryOrder;
 import org.example.laptopstore.dto.response.order.OrderAdminResponse;
 import org.example.laptopstore.dto.response.order.OrderItemResponse;
 import org.example.laptopstore.dto.response.order.OrderResponse;
+import org.example.laptopstore.dto.response.order.RevenueMonth;
+import org.example.laptopstore.dto.response.order.RevenueYear;
 import org.example.laptopstore.entity.InfoUserReceive;
 import org.example.laptopstore.entity.Order;
 import org.example.laptopstore.entity.OrderItem;
@@ -228,6 +230,22 @@ public class OrderServiceImpl implements OrderSerivce {
         Order savedOrder = orderRepository.save(order);
         return new OrderResponse(savedOrder.getId());
     }
+
+    @Override
+    public List<RevenueYear> revenueInYear() {
+        return orderRepository.getRevenueByYear();
+    }
+
+    @Override
+    public List<RevenueMonth> revenueMonth(Integer year) {
+        List<RevenueMonth> revenueMonths = orderRepository.getRevenueByMonth(year);
+        for (RevenueMonth rm : revenueMonths) {
+            Integer totalCustomer = userAccountService.totalCustomerByMonthAndYear(rm.getMonth(), year);
+            rm.setCustomers(totalCustomer);
+        }
+        return revenueMonths;
+    }
+
 
 
 }
