@@ -2,6 +2,7 @@ package org.example.laptopstore.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.example.laptopstore.dto.request.withdrawal.WithdrawalRequest;
+import org.example.laptopstore.dto.response.PageResponse;
 import org.example.laptopstore.dto.response.withdrawal.WithdrawalResponse;
 import org.example.laptopstore.entity.User;
 import org.example.laptopstore.entity.Withdrawal;
@@ -56,10 +57,10 @@ public class WithdrawalServiceImpl implements WithdrawalService {
     }
 
     @Override
-    public Page<WithdrawalResponse> getAllWithdrawals(LocalDate startDate, LocalDate endDate, int page, int size, String sortBy, String sortDirection) {
+    public PageResponse<WithdrawalResponse> getAllWithdrawals(LocalDate startDate, LocalDate endDate, int page, int size, String sortBy, String sortDirection) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(sortDirection), sortBy));
         Page<Withdrawal> withdrawalPage = withdrawalRepository.adminGetAll(startDate != null ? startDate.atStartOfDay() : null, endDate != null ? endDate.atTime(LocalTime.MAX) : null, pageable);
-        return withdrawalPage.map(withdrawalMapper::mapToResponse);
+        return new PageResponse<>(withdrawalPage.map(withdrawalMapper::mapToResponse));
     }
 
     @Override
