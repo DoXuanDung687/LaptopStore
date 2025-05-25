@@ -101,4 +101,12 @@ public class OrderController {
                 .build();
     }
 
+    @PutMapping("/accept/refund/{orderId}")
+    public ApiResponse<Object> acceptRefund(@PathVariable Long orderId) {
+        return ApiResponse.builder()
+                .code(HttpStatus.OK.value())
+                .message(SUCCESS_MESSAGE)
+                .data(orderSerivce.acceptRefund(orderId))
+                .build();
+    }
 }

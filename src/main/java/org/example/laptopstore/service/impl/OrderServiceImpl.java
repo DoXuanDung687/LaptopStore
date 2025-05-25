@@ -11,14 +11,19 @@ import org.example.laptopstore.dto.response.order.OrderItemResponse;
 import org.example.laptopstore.dto.response.order.OrderResponse;
 import org.example.laptopstore.dto.response.order.RevenueMonth;
 import org.example.laptopstore.dto.response.order.RevenueYear;
+import org.example.laptopstore.entity.Discount;
 import org.example.laptopstore.entity.InfoUserReceive;
 import org.example.laptopstore.entity.Order;
 import org.example.laptopstore.entity.OrderItem;
 import org.example.laptopstore.entity.ProductVariant;
+import org.example.laptopstore.entity.User;
+import org.example.laptopstore.exception.BadRequestException;
 import org.example.laptopstore.exception.NotFoundException;
 import org.example.laptopstore.mapper.OrderMapper;
+import org.example.laptopstore.repository.DiscountRepository;
 import org.example.laptopstore.repository.OrderItemsRepository;
 import org.example.laptopstore.repository.OrderRepository;
+import org.example.laptopstore.repository.UserRepository;
 import org.example.laptopstore.service.CartItemService;
 import org.example.laptopstore.service.DiscountService;
 import org.example.laptopstore.service.InfoUserReceiveService;
@@ -26,6 +31,7 @@ import org.example.laptopstore.service.OrderSerivce;
 import org.example.laptopstore.service.ProductVariantSerivce;
 import org.example.laptopstore.service.UserAccountService;
 import org.example.laptopstore.service.WardService;
+import org.example.laptopstore.util.enums.DiscountType;
 import org.example.laptopstore.util.enums.OrderStatus;
 import org.example.laptopstore.util.enums.PaymentMethod;
 import org.example.laptopstore.util.enums.PaymentStatus;
@@ -38,12 +44,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -54,11 +62,12 @@ public class OrderServiceImpl implements OrderSerivce {
     private final InfoUserReceiveService infoUserReceiveService;
     private final OrderRepository orderRepository;
     private final OrderItemsRepository orderItemsRepository;
-    private final ModelMapper modelMapper;
     private final DiscountService discountService;
     private final CartItemService cartItemService;
     private final EmailService emailService;
     private final OrderMapper orderMapper;
+    private final DiscountRepository discountRepository;
+    private final UserRepository userRepository;
 
     @Override
     public OrderResponse insertOrder(OrderRequest orderRequest) {
@@ -209,7 +218,7 @@ public class OrderServiceImpl implements OrderSerivce {
 
     @Override
     public OrderResponse refund(Long orderId) {
-        Order order = orderRepository.findById(orderId).orElse(null);
+        Order order = orderRepository.findById(orderId).orElseThrow(()-> new NotFoundException("Order not found"));
         order.setPaymentStatus(PaymentStatus.REFUNDED);
         order.setStatus(OrderStatus.CANCELLED);
         orderRepository.save(order);
@@ -246,6 +255,47 @@ public class OrderServiceImpl implements OrderSerivce {
         return revenueMonths;
     }
 
+    @Override
+    @Transactional
+    public OrderResponse acceptRefund(Long orderId) {
+        Order order = orderRepository.findById(orderId).orElseThrow(() -> new NotFoundException("Order not found"));
+        if(order.getPaymentMethod() == PaymentMethod.COD){
+            throw new BadRequestException("Order with COD payment method is not eligible for refund");
+        }
+        if(order.getPaymentStatus() != PaymentStatus.REFUNDED) {
+            throw new BadRequestException("Order is not eligible for refund");
+        }
+        order.setPaymentStatus(PaymentStatus.REFUNDED_SUCCESSFUL);
+        // Update product stock
+        BigDecimal totalAmount = BigDecimal.ZERO;
+        for (OrderItem oi : order.getOrderItems()) {
+            ProductVariant productVariant = oi.getProductVariant();
+            Integer currentStock = Optional.ofNullable(productVariant.getStock()).orElse(0);
+            productVariant.setStock(currentStock + oi.getQuantity());
+            totalAmount = totalAmount.add(oi.getPriceAtOrderTime().multiply(BigDecimal.valueOf(oi.getQuantity())));
+            productVariantSerivce.save(productVariant);
+        }
+        if(order.getDiscount() != null){
+            Optional<Discount> discountOptional = discountRepository.findById(order.getDiscount().longValue());
+            if(discountOptional.isPresent()){
+                Discount discount = discountOptional.get();
+                if(discount.getDiscountType() == DiscountType.PERCENT){
+                    BigDecimal percent = discount.getDiscountValue()
+                            .divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP);
+                    totalAmount = totalAmount.multiply(BigDecimal.ONE.subtract(percent));
+                } else if(discount.getDiscountType() == DiscountType.FIXED){
+                    totalAmount = totalAmount.subtract(discount.getDiscountValue());
+                }
+            }
+        }
 
+        User user = order.getUser();
+        BigDecimal currentBalance = Optional.ofNullable(user.getBalance()).orElse(BigDecimal.ZERO);
+        user.setBalance(currentBalance.add(totalAmount));
+        order.setStatus(OrderStatus.CANCELLED);
+        userRepository.save(user);
+        Order savedOrder = orderRepository.save(order);
+        return new OrderResponse(savedOrder.getId());
+    }
 
 }
