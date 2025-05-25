@@ -35,7 +35,7 @@ public class Withdrawal {
     private BigDecimal amount;
 
     @Enumerated(value = EnumType.STRING)
-    private WithdrawalStatus status; // e.g., "PENDING", "APPROVED", "REJECTED"
+    private WithdrawalStatus status;
 
     private String requestNote;
 

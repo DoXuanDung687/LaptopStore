@@ -35,7 +35,6 @@ public class WithdrawalServiceImpl implements WithdrawalService {
     private final UserRepository userRepository;
     private final WithdrawalMapper withdrawalMapper;
     private final WithdrawalRepository withdrawalRepository;
-
     @Override
     @Transactional
     public WithdrawalResponse requestWithdrawal(WithdrawalRequest withdrawalRequest) throws ParseException {
@@ -47,6 +46,8 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         if(withdrawalRequest.getAmount().compareTo(user.getBalance()) > 0) {
             throw new BadRequestException("Insufficient balance for withdrawal");
         }
+        user.setBalance(user.getBalance().subtract(withdrawalRequest.getAmount()));
+        userRepository.save(user);
         Withdrawal withdrawal = withdrawalMapper.mapToEntity(withdrawalRequest);
         withdrawal.setUser(user);
         withdrawal.setStatus(WithdrawalStatus.PENDING);
@@ -81,17 +82,17 @@ public class WithdrawalServiceImpl implements WithdrawalService {
         if(withdrawal.getStatus() == WithdrawalStatus.COMPLETED) {
             throw new BadRequestException("Withdrawal request is already completed");
         }
-        if(request.getStatus() == WithdrawalStatus.APPROVED || request.getStatus() == WithdrawalStatus.REJECTED) {
+        if(request.getStatus() == WithdrawalStatus.APPROVED) {
             withdrawal.setStatus(request.getStatus());
             withdrawal.setAdminNote(request.getAdminNote());
-        }else{
-            withdrawal.setStatus(WithdrawalStatus.COMPLETED);
+        }
+        else if(request.getStatus() == WithdrawalStatus.REJECTED){
             User user = withdrawal.getUser();
-            if(withdrawal.getAmount().compareTo(user.getBalance()) > 0) {
-                throw new BadRequestException("Insufficient balance for withdrawal");
-            }
-            user.setBalance(user.getBalance().subtract(withdrawal.getAmount()));
+            user.setBalance(user.getBalance().add(request.getAmount()));
             userRepository.save(user);
+        }
+        else{
+            withdrawal.setStatus(WithdrawalStatus.COMPLETED);
         }
         return withdrawalMapper.mapToResponse(withdrawalRepository.save(withdrawal));
     }
