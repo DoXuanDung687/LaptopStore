@@ -71,7 +71,7 @@ public class WithdrawalServiceImpl implements WithdrawalService {
             throw new NotFoundException(USER_NOT_VALID);
         }
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(sortDirection), sortBy));
-        Page<Withdrawal> withdrawalPage = withdrawalRepository.getAllByUser(user, startDate != null ? startDate.atStartOfDay() : null, endDate != null ? endDate.atTime(LocalTime.MAX) : null, pageable);
+        Page<Withdrawal> withdrawalPage = withdrawalRepository.getAllByUser(user, startDate != null ? startDate.atStartOfDay() : null, endDate != null ? endDate.atTime(LocalTime.MAX) : null, status, pageable);
         return withdrawalPage.map(withdrawalMapper::mapToResponse);
     }
 
@@ -88,6 +88,8 @@ public class WithdrawalServiceImpl implements WithdrawalService {
             withdrawal.setAdminNote(request.getAdminNote());
         }
         else if(request.getStatus() == WithdrawalStatus.REJECTED){
+            withdrawal.setStatus(request.getStatus());
+            withdrawal.setAdminNote(request.getAdminNote());
             User user = withdrawal.getUser();
             user.setBalance(user.getBalance().add(request.getAmount()));
             userRepository.save(user);
