@@ -56,21 +56,21 @@ public class WithdrawalServiceImpl implements WithdrawalService {
     }
 
     @Override
-    public Page<WithdrawalResponse> getAllWithdrawals(LocalDate startDate, LocalDate endDate, int page, int size, String sortBy, String sortDirection) {
+    public Page<WithdrawalResponse> getAllWithdrawals(LocalDate startDate, LocalDate endDate, WithdrawalStatus status, int page, int size, String sortBy, String sortDirection) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(sortDirection), sortBy));
-        Page<Withdrawal> withdrawalPage = withdrawalRepository.adminGetAll(startDate != null ? startDate.atStartOfDay() : null, endDate != null ? endDate.atTime(LocalTime.MAX) : null, pageable);
+        Page<Withdrawal> withdrawalPage = withdrawalRepository.adminGetAll(startDate != null ? startDate.atStartOfDay() : null, endDate != null ? endDate.atTime(LocalTime.MAX) : null, status, pageable);
         return withdrawalPage.map(withdrawalMapper::mapToResponse);
     }
 
     @Override
-    public Page<WithdrawalResponse> getAllWithdrawalsByUser(LocalDate startDate, LocalDate endDate, int page, int size, String sortBy, String sortDirection) throws ParseException {
+    public Page<WithdrawalResponse> getAllWithdrawalsByUser(LocalDate startDate, LocalDate endDate, WithdrawalStatus status, int page, int size, String sortBy, String sortDirection) throws ParseException {
         String username = tokenService.getClaim(tokenService.getJWT(), SUB);
         User user = userRepository.findByUsername(username);
         if (user == null) {
             throw new NotFoundException(USER_NOT_VALID);
         }
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(sortDirection), sortBy));
-        Page<Withdrawal> withdrawalPage = withdrawalRepository.getAllByUser(user, startDate != null ? startDate.atStartOfDay() : null, endDate != null ? endDate.atTime(LocalTime.MAX) : null, pageable);
+        Page<Withdrawal> withdrawalPage = withdrawalRepository.getAllByUser(user, startDate != null ? startDate.atStartOfDay() : null, endDate != null ? endDate.atTime(LocalTime.MAX) : null, status, pageable);
         return withdrawalPage.map(withdrawalMapper::mapToResponse);
     }
 
@@ -87,6 +87,8 @@ public class WithdrawalServiceImpl implements WithdrawalService {
             withdrawal.setAdminNote(request.getAdminNote());
         }
         else if(request.getStatus() == WithdrawalStatus.REJECTED){
+            withdrawal.setStatus(request.getStatus());
+            withdrawal.setAdminNote(request.getAdminNote());
             User user = withdrawal.getUser();
             user.setBalance(user.getBalance().add(request.getAmount()));
             userRepository.save(user);
