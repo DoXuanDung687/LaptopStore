@@ -21,6 +21,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.text.ParseException;
+import java.time.LocalDate;
+import java.time.LocalTime;
 
 import static org.example.laptopstore.util.Constant.SUB;
 import static org.example.laptopstore.util.Constant.USER_NOT_VALID;
@@ -53,21 +55,21 @@ public class WithdrawalServiceImpl implements WithdrawalService {
     }
 
     @Override
-    public Page<WithdrawalResponse> getAllWithdrawals(int page, int size, String sortBy, String sortDirection) {
+    public Page<WithdrawalResponse> getAllWithdrawals(LocalDate startDate, LocalDate endDate, int page, int size, String sortBy, String sortDirection) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(sortDirection), sortBy));
-        Page<Withdrawal> withdrawalPage = withdrawalRepository.findAll(pageable);
+        Page<Withdrawal> withdrawalPage = withdrawalRepository.adminGetAll(startDate != null ? startDate.atStartOfDay() : null, endDate != null ? endDate.atTime(LocalTime.MAX) : null, pageable);
         return withdrawalPage.map(withdrawalMapper::mapToResponse);
     }
 
     @Override
-    public Page<WithdrawalResponse> getAllWithdrawalsByUser(int page, int size, String sortBy, String sortDirection) throws ParseException {
+    public Page<WithdrawalResponse> getAllWithdrawalsByUser(LocalDate startDate, LocalDate endDate, int page, int size, String sortBy, String sortDirection) throws ParseException {
         String username = tokenService.getClaim(tokenService.getJWT(), SUB);
         User user = userRepository.findByUsername(username);
         if (user == null) {
             throw new NotFoundException(USER_NOT_VALID);
         }
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(sortDirection), sortBy));
-        Page<Withdrawal> withdrawalPage = withdrawalRepository.findAllByUser(user, pageable);
+        Page<Withdrawal> withdrawalPage = withdrawalRepository.getAllByUser(user, startDate != null ? startDate.atStartOfDay() : null, endDate != null ? endDate.atTime(LocalTime.MAX) : null, pageable);
         return withdrawalPage.map(withdrawalMapper::mapToResponse);
     }
 

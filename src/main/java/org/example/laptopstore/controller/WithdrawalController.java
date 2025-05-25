@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.text.ParseException;
+import java.time.LocalDate;
 
 @RestController
 @RequiredArgsConstructor
@@ -35,20 +36,32 @@ public class WithdrawalController {
     }
 
     @GetMapping("/admin/page")
-    public ApiResponse<Object> getAllWithdrawals(@RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "10") int size, @RequestParam(defaultValue = "createdAt") String sortBy, @RequestParam(defaultValue = "desc") String sortDirection) {
+    public ApiResponse<Object> getAllWithdrawals(
+            @RequestParam(required = false ) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "createdAt") String sortBy,
+            @RequestParam(defaultValue = "desc") String sortDirection) {
         return ApiResponse.builder()
                 .code(HttpStatus.OK.value())
                 .message("All withdrawals retrieved successfully")
-                .data(withdrawalService.getAllWithdrawals(page - 1, size, sortBy, sortDirection))
+                .data(withdrawalService.getAllWithdrawals(startDate, endDate, page - 1, size, sortBy, sortDirection))
                 .build();
     }
 
     @GetMapping("/user/page")
-    public ApiResponse<Object> getAllWithdrawalsByUser(@RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "10") int size, @RequestParam(defaultValue = "createdAt") String sortBy, @RequestParam(defaultValue = "desc") String sortDirection) throws ParseException {
+    public ApiResponse<Object> getAllWithdrawalsByUser(
+            @RequestParam(required = false ) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "createdAt") String sortBy,
+            @RequestParam(defaultValue = "desc") String sortDirection) throws ParseException {
         return ApiResponse.builder()
                 .code(HttpStatus.OK.value())
                 .message("User withdrawals retrieved successfully")
-                .data(withdrawalService.getAllWithdrawalsByUser(page - 1 , size, sortBy, sortDirection))
+                .data(withdrawalService.getAllWithdrawalsByUser(startDate, endDate, page - 1 , size, sortBy, sortDirection))
                 .build();
     }
 
