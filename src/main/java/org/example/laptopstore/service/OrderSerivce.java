@@ -35,4 +35,6 @@ public interface OrderSerivce {
     OrderResponse updateStatus(Long orderId, OrderStatusRequest orderStatusRequest);
     List<RevenueYear> revenueInYear();
     List<RevenueMonth> revenueMonth(Integer year);
+
+    OrderResponse acceptRefund(Long orderId);
 }
