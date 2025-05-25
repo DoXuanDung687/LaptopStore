@@ -9,7 +9,7 @@ import java.time.LocalDate;
 
 public interface WithdrawalService {
     WithdrawalResponse requestWithdrawal(WithdrawalRequest withdrawalRequest) throws ParseException;
-    PageResponse<WithdrawalResponse> getAllWithdrawals(LocalDate startDate, LocalDate endDate, WithdrawalStatus status, int page, int size, String sortBy, String sortDirection);
-    Page<WithdrawalResponse> getAllWithdrawalsByUser(LocalDate startDate, LocalDate endDate, WithdrawalStatus status, int page, int size, String sortBy, String sortDirection) throws ParseException;
+    Page<WithdrawalResponse> getAllWithdrawals(LocalDate startDate, LocalDate endDate, int page, int size, String sortBy, String sortDirection);
+    Page<WithdrawalResponse> getAllWithdrawalsByUser(LocalDate startDate, LocalDate endDate, int page, int size, String sortBy, String sortDirection) throws ParseException;
     WithdrawalResponse updateStatus(Long id, WithdrawalRequest withdrawalRequest);
 }
