@@ -61,7 +61,14 @@ public class OrderController {
                 .data(orderSerivce.refund(orderId))
                 .build();
     }
-
+    @PutMapping("/cancel/{orderId}")
+    public ApiResponse<Object> cancelOrder(@PathVariable Long orderId) {
+        return ApiResponse.builder()
+                .code(HttpStatus.OK.value())
+                .message(Constant.SUCCESS_MESSAGE)
+                .data(orderSerivce.cancel(orderId))
+                .build();
+    }
 
     @GetMapping("/test")
     public ApiResponse<Object> tt() {

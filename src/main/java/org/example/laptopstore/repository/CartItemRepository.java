@@ -37,4 +37,5 @@ public interface CartItemRepository extends JpaRepository<CartItem, Long> {
 
     @Query("Select count(*) from CartItem c where c.user.id = :id")
     Integer getCartItemsCount(@Param("id") Long id);
+    
 }

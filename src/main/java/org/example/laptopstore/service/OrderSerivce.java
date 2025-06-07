@@ -31,6 +31,7 @@ public interface OrderSerivce {
     PageResponse<HistoryOrder> getHistoryOrders(Pageable pageable, Long userId, OrderStatus status, String sort);
 
     OrderResponse refund(Long orderId);
+    OrderResponse cancel(Long orderId);
     Page<OrderAdminResponse> getAllOrder(LocalDate startDate, LocalDate endDate,PaymentMethod paymentMethod, PaymentStatus paymentStatus, OrderStatus orderStatus, Pageable pageable);
     OrderResponse updateStatus(Long orderId, OrderStatusRequest orderStatusRequest);
     List<RevenueYear> revenueInYear();

@@ -226,6 +226,15 @@ public class OrderServiceImpl implements OrderSerivce {
     }
 
     @Override
+    public OrderResponse cancel(Long orderId) {
+        Order order = orderRepository.findById(orderId).orElseThrow(()-> new NotFoundException("Order not found"));
+        order.setPaymentStatus(PaymentStatus.FAILED);
+        order.setStatus(OrderStatus.CANCELLED);
+        orderRepository.save(order);
+        return new OrderResponse(order.getId());
+    }
+
+    @Override
     public Page<OrderAdminResponse> getAllOrder(LocalDate startDate, LocalDate endDate, PaymentMethod paymentMethod, PaymentStatus paymentStatus, OrderStatus orderStatus, Pageable pageable) {
         Page<Order> orders = orderRepository.getAllOrders(startDate != null ? startDate.atStartOfDay() : null, endDate != null ? endDate.atTime(LocalTime.MAX) : null,orderStatus,paymentStatus,paymentMethod,pageable);
         return orders.map(orderMapper::toOrderAdminResponse);
