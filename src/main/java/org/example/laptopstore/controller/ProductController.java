@@ -52,6 +52,15 @@ public class ProductController {
                 .data(new PageResponse<>(productListResponse))
                 .build();
     }
+    @GetMapping("/feature")
+    public ApiResponse<Object> getAllProductsFeature(@RequestParam(required = false) Long userId) {
+        Page<ProductOptionListUserResponse> productListResponse = productService.getProductFeature(userId);
+        return ApiResponse.builder()
+                .code(HttpStatus.OK.value())
+                .message(Constant.SUCCESS_MESSAGE)
+                .data(new PageResponse<>(productListResponse))
+                .build();
+    }
     @GetMapping("/admin/all")
     @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
     public ApiResponse<Object> adminGetAllProducts(@RequestParam(defaultValue = "") String keyword,

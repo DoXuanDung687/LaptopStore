@@ -108,4 +108,16 @@ public interface ProductOptionRepository extends JpaRepository<ProductOption, Lo
             @Param("sortBy") String sortBy,
             @Param("sortDir") String sortDir,
             Pageable pageable);
+    @Query("""
+    SELECT po FROM ProductOption po
+    JOIN po.product p
+    JOIN po.productVariants pv
+    WHERE p.isDelete = false
+    AND po.id IN :idProductVariant
+    GROUP BY po
+""")
+    Page<ProductOption> getAllProductOptions(
+            Pageable pageable,
+            @Param("idProductVariant") List<Long> idProductVariant);
+
 }

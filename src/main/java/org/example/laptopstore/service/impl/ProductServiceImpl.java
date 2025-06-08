@@ -3,6 +3,7 @@ package org.example.laptopstore.service.impl;
 import lombok.RequiredArgsConstructor;
 import org.example.laptopstore.dto.request.product.create.ProductCreateRequest;
 import org.example.laptopstore.dto.request.product.update.ProductUpdateRequest;
+import org.example.laptopstore.dto.response.RecommendationResponse;
 import org.example.laptopstore.dto.response.product.admin.ProductResponse;
 import org.example.laptopstore.dto.response.product.list.ProductListResponse;
 import org.example.laptopstore.dto.response.product.user.ProductOptionDetailUserResponse;
@@ -30,8 +31,10 @@ import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
@@ -230,5 +233,23 @@ public class ProductServiceImpl implements ProductService {
         productRepository.save(product);
         productOptionRepository.updateDeleteProductOptionByProductId(productId);
         productVariantRepository.updateDeleteProductVariantByProductId(productId);
+    }
+
+    @Override
+    public Page<ProductOptionListUserResponse> getProductFeature(Long userId) {
+        Pageable pageable = PageRequest.of(0,5);
+        List<Long> listIdProduct = getRecommendations(userId).getRecommended_product_option_ids();
+
+        Page<ProductOption> productOptions = productOptionRepository.getAllProductOptions(pageable,listIdProduct);
+
+        return productOptions.map(productOption -> productMapper.toProductListUserResponse(productOption, productReviewRepository.ratingAverageProductOption(productOption.getId()), orderItemsRepository.countProductOptionSold(productOption.getId())));
+    }
+    public RecommendationResponse getRecommendations(Long userId) {
+        String url = "http://localhost:5000/api/recommendations?user_id=" + userId;
+
+        RestTemplate restTemplate = new RestTemplate();
+        ResponseEntity<RecommendationResponse> response = restTemplate.getForEntity(url, RecommendationResponse.class);
+
+        return response.getBody();
     }
 }
